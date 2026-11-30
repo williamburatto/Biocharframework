@@ -70,3 +70,11 @@ The sidebar has a **Profile** selector (Overview, Farmer, Cooperative, Fintech /
 ## SoilGrids gap-filling
 
 Municipalities with fewer than 3 measured BDsolos profiles can be completed with the global **SoilGrids 2.0** map (ISRIC, 5 km; Poggio et al., 2021, CC BY 4.0), adjusted to Embrapa data. The **Fill gaps with SoilGrids** option is in the sidebar (on by default); these municipalities show the source "BDsolos + SoilGrids" and **low** confidence. Estimated profiles: `perfis_soilgrids_complemento.csv` (389 municipalities); calibration: `perfis_soilgrids_calibracao.json`; validation: `perfis_soilgrids_validacao.txt`. To regenerate, put the 9 `*_mean_5000.tif` files in `dados_soilgrids/` and run `python soilgrids.py` (requires `tifffile`; the Streamlit Cloud app does not need the .tif files). The paper scripts use measured profiles only (the default).
+
+## Cooperative dashboard
+
+The **🤝 Cooperative dashboard** tab (`aba_cooperativa.py`) takes a CSV of members (columns `cooperado, uf, municipio, area_ha, cultura, adubacao, biocarvao` and, optionally, the soil analysis `ph, v_pct, argila_pct, c_org_gkg`; English names and `;` separators are accepted), or uses an example list. It compares the individual biochar price with the joint-purchase price and returns: each member's traffic light and late-payment risk, biochar demand, credit to finance, carbon to certify, a map, the joint biochar order and the pre-approved list for the fintech (CSV and JSON). Uploaded data stays in the session only.
+
+### Emissions trading in the cooperative dashboard
+
+`coop_emissoes.py` adds: (1) a comparison of carbon markets (Puro/CRCF, SBCE, J-Credit/GX, UK ETS, EU ETS, California) for the cooperative's portfolio, with viable members under individual certification, the cooperative's grouped project and carbon pre-sale (paid at planting, at a discount, reducing the loan), plus carbon and cooperative revenue; (2) the suggested route and step-by-step guide; (3) a feedstock calculator (rice husk, straw, bagasse, wood chips, prunings, poultry litter, manure, sludge) giving biochar, area covered and credits per year. Fees, cooperative share and discount are editable assumptions.

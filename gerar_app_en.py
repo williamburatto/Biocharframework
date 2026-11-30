@@ -53,6 +53,8 @@ def extrair_segmentos(src: str) -> list[str]:
 
 # ----------------------------------------------------------------------------- 1. blocos de código
 BLOCOS = [
+    ("from aba_cooperativa import ROTULO_COOP, render_cooperativa\n",
+     "from aba_cooperativa import ROTULO_COOP_EN as ROTULO_COOP, render_cooperativa_en as render_cooperativa\n"),
     ("from abas import ROTULO_TECNICO, criar_abas\n",
      "from abas import ROTULO_TECNICO_EN as ROTULO_TECNICO, criar_abas\n"),
     ("from aba_inicio import ROTULO_INICIO, render_inicio\n",

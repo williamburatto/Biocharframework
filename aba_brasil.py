@@ -162,8 +162,10 @@ def _mapa(st, mapa, limiar, lang):
     m["cor"] = [estilo.cor_probabilidade(v, limiar) for v in m.prob_vpl_com_carbono]
     m["raio"] = 9000 + 16000 * m.prob_vpl_com_carbono
     m["p_txt"] = (100 * m.prob_vpl_com_carbono).round(0).astype(int).astype(str) + "%"
-    m["aum_txt"] = m.get("aumento_pct_ano1", pd.Series(0.0, index=m.index)).round(1).astype(str) + "%"
-    m["ph_txt"] = m.get("ph_mediano", pd.Series(float("nan"), index=m.index)).round(1).astype(str)
+    aum = m.get("aumento_pct_ano1", pd.Series(float("nan"), index=m.index)).astype(float)
+    m["aum_txt"] = [f"{x:.1f}%" if pd.notna(x) else "—" for x in aum]
+    phm = m.get("ph_mediano", pd.Series(float("nan"), index=m.index)).astype(float)
+    m["ph_txt"] = [f"{x:.1f}" if pd.notna(x) else "—" for x in phm]
     if "fonte_solo" not in m:
         m["fonte"] = "BDsolos"
     else:

@@ -5,19 +5,19 @@ Para mudar as abas de um perfil, edite PERFIS (posições na lista de rótulos d
  0 Início rápido · 1 Meu município · 2 Ranking PR e SC · 3 Brasil — áreas degradadas · 4 Duas vantagens
  5 Mercados de carbono · 6 Resumo da operação · 7 Crédito embutido e fundo · 8 Validação (literatura)
  9 Framework (artigo GCB) · 10 Distribuição do VPL · 11 Fluxo do empréstimo · 12 Sensibilidade
- 13 Solos (BDsolos) · 14 Dados
+ 13 Solos (BDsolos) · 14 Dados · 15 Painel da cooperativa
 """
 
 ROTULO_TECNICO = "Análises técnicas"
 ROTULO_TECNICO_EN = "Technical analyses"
 
 PERFIS = {
-    "geral": (0, 1, 3, 5, 6, 7),
+    "geral": (0, 1, 3, 5, 6, 7, 15),
     "produtor": (0, 1, 4, 6),
-    "cooperativa": (0, 2, 3, 1, 5),
-    "fintech": (6, 7, 11, 10, 12, 5),
+    "cooperativa": (15, 0, 2, 3, 1, 5),
+    "fintech": (6, 7, 11, 10, 12, 5, 15),
     "pesquisador": (9, 8, 3, 12, 13, 14),
-    "todas": tuple(range(15)),
+    "todas": tuple(range(16)),
 }
 
 NOMES_PERFIS = {
@@ -30,20 +30,20 @@ NOMES_PERFIS = {
 DESCRICOES = {
     "pt": {"geral": "As abas principais para conhecer o app.",
            "produtor": "Vale a pena aplicar biocarvão na minha área?",
-           "cooperativa": "Onde estão os municípios e produtores com mais chance de retorno?",
+           "cooperativa": "Quais cooperados podem usar biocarvão, quanto comprar em conjunto e quem enviar à fintech.",
            "fintech": "Risco, fluxo do empréstimo, fundo e mercados de carbono.",
            "pesquisador": "Método, validação, sensibilidade e dados.",
-           "todas": "Todas as 15 abas, sem agrupamento."},
+           "todas": "Todas as 16 abas, sem agrupamento."},
     "en": {"geral": "The main tabs to get to know the app.",
            "produtor": "Is biochar worth it on my land?",
-           "cooperativa": "Where are the municipalities and farmers most likely to see a return?",
+           "cooperativa": "Which members can use biochar, how much to buy jointly and whom to send to the fintech.",
            "fintech": "Risk, loan cash flow, fund and carbon markets.",
            "pesquisador": "Method, validation, sensitivity and data.",
-           "todas": "All 15 tabs, ungrouped."},
+           "todas": "All 16 tabs, ungrouped."},
 }
 
 # ícones das abas (mesma ordem da lista de rótulos) e da aba que agrupa as demais
-ICONES = ("🧭", "📍", "🏆", "🗺️", "⚖️", "💱", "📋", "🏦", "🔬", "📄", "📊", "💸", "🎚️", "🌱", "🗂️")
+ICONES = ("🧭", "📍", "🏆", "🗺️", "⚖️", "💱", "📋", "🏦", "🔬", "📄", "📊", "💸", "🎚️", "🌱", "🗂️", "🤝")
 ICONE_TECNICO = "🛠️"
 
 # compatibilidade: abas da visão geral
