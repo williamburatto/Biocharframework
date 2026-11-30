@@ -5,25 +5,26 @@ Para mudar as abas de um perfil, edite PERFIS (posições na lista de rótulos d
  0 Início rápido · 1 Meu município · 2 Ranking PR e SC · 3 Brasil — áreas degradadas · 4 Duas vantagens
  5 Mercados de carbono · 6 Resumo da operação · 7 Crédito embutido e fundo · 8 Validação (literatura)
  9 Framework (artigo GCB) · 10 Distribuição do VPL · 11 Fluxo do empréstimo · 12 Sensibilidade
- 13 Solos (BDsolos) · 14 Dados · 15 Painel da cooperativa
+ 13 Solos (BDsolos) · 14 Dados · 15 Painel da cooperativa · 16 Usina de biocarvão
 """
 
 ROTULO_TECNICO = "Análises técnicas"
 ROTULO_TECNICO_EN = "Technical analyses"
 
 PERFIS = {
-    "geral": (0, 1, 3, 5, 6, 7, 15),
+    "geral": (0, 1, 3, 5, 6, 7, 15, 16),
     "produtor": (0, 1, 4, 6),
-    "cooperativa": (15, 0, 2, 3, 1, 5),
+    "cooperativa": (15, 16, 0, 2, 3, 1, 5),
+    "agroindustria": (16, 15, 5, 3),
     "fintech": (6, 7, 11, 10, 12, 5, 15),
     "pesquisador": (9, 8, 3, 12, 13, 14),
-    "todas": tuple(range(16)),
+    "todas": tuple(range(17)),
 }
 
 NOMES_PERFIS = {
-    "pt": {"geral": "Visão geral", "produtor": "Produtor rural", "cooperativa": "Cooperativa",
+    "pt": {"geral": "Visão geral", "produtor": "Produtor rural", "cooperativa": "Cooperativa", "agroindustria": "Agroindústria",
            "fintech": "Fintech / investidor", "pesquisador": "Pesquisador", "todas": "Todas as abas"},
-    "en": {"geral": "Overview", "produtor": "Farmer", "cooperativa": "Cooperative",
+    "en": {"geral": "Overview", "produtor": "Farmer", "cooperativa": "Cooperative", "agroindustria": "Agro-industry",
            "fintech": "Fintech / investor", "pesquisador": "Researcher", "todas": "All tabs"},
 }
 
@@ -31,19 +32,21 @@ DESCRICOES = {
     "pt": {"geral": "As abas principais para conhecer o app.",
            "produtor": "Vale a pena aplicar biocarvão na minha área?",
            "cooperativa": "Quais cooperados podem usar biocarvão, quanto comprar em conjunto e quem enviar à fintech.",
+           "agroindustria": "Custo de produzir biocarvão com o próprio resíduo, preço de venda e carbono.",
            "fintech": "Risco, fluxo do empréstimo, fundo e mercados de carbono.",
            "pesquisador": "Método, validação, sensibilidade e dados.",
-           "todas": "Todas as 16 abas, sem agrupamento."},
+           "todas": "Todas as 17 abas, sem agrupamento."},
     "en": {"geral": "The main tabs to get to know the app.",
            "produtor": "Is biochar worth it on my land?",
            "cooperativa": "Which members can use biochar, how much to buy jointly and whom to send to the fintech.",
+           "agroindustria": "Cost of making biochar from own residue, selling price and carbon.",
            "fintech": "Risk, loan cash flow, fund and carbon markets.",
            "pesquisador": "Method, validation, sensitivity and data.",
-           "todas": "All 16 tabs, ungrouped."},
+           "todas": "All 17 tabs, ungrouped."},
 }
 
 # ícones das abas (mesma ordem da lista de rótulos) e da aba que agrupa as demais
-ICONES = ("🧭", "📍", "🏆", "🗺️", "⚖️", "💱", "📋", "🏦", "🔬", "📄", "📊", "💸", "🎚️", "🌱", "🗂️", "🤝")
+ICONES = ("🧭", "📍", "🏆", "🗺️", "⚖️", "💱", "📋", "🏦", "🔬", "📄", "📊", "💸", "🎚️", "🌱", "🗂️", "🤝", "🏭")
 ICONE_TECNICO = "🛠️"
 
 # compatibilidade: abas da visão geral

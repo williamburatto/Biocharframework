@@ -50,13 +50,39 @@ T = {
         "estrategia": "**2. A cooperativa como agregadora do carbono**",
         "taxa_ind": "Taxas de certificação, cada produtor sozinho (%)",
         "taxa_agr": "Taxas no projeto agrupado da cooperativa (%)",
-        "parcela": "Parcela da cooperativa na receita de carbono (%)",
+        "tit_titulo": "**⚖️ Titularidade do carbono: de quem é o crédito e como dividir a receita**",
+        "tit_modelo": "Modelo de contrato",
+        "modelos": {"A": "A · Produtor titular, cede parte", "B": "B · Cooperativa desenvolve o projeto",
+                    "C": "C · Usina vende biocarvão com carbono"},
+        "tit_desc": {
+            "A": "O produtor é o titular do crédito e cede, por contrato, uma parte à cooperativa (pelo projeto e "
+                 "MRV) e à usina. Mais simples para o produtor entender; a cooperativa precisa de um contrato com cada um.",
+            "B": "O produtor continua titular, mas a cooperativa é a desenvolvedora do projeto agrupado: vende o "
+                 "carbono de todos e repassa a parte de cada produtor. É o modelo que viabiliza a pré-venda.",
+            "C": "A usina vende o biocarvão com os direitos de carbono já negociados e dá desconto no preço. O "
+                 "produtor recebe menos carbono, mas paga menos pelo biocarvão.",
+        },
+        "s_coop": "Parcela da cooperativa (%)", "s_usina": "Parcela da usina (%)", "s_prod": "Parcela do produtor",
+        "tit_legal": ("**Base legal (resumo, não é parecer jurídico)**\n"
+                      "- A Lei 15.042/2024 (SBCE), art. 43, dá a **titularidade originária** do crédito ao gerador do "
+                      "projeto, inclusive proprietários e usufrutuários do imóvel rural, e admite contrato de "
+                      "**compartilhamento ou cessão** dos créditos.\n"
+                      "- O contrato entre o gerador e o desenvolvedor do projeto deve ser **averbado no registro de "
+                      "imóveis** de cada propriedade.\n"
+                      "- A produção agropecuária primária ficou fora do segmento regulado do SBCE: hoje, o crédito de "
+                      "biocarvão em lavoura é vendido no **mercado voluntário**.\n"
+                      "- A **CPR Verde** (Decreto 10.828/2021) foi feita para conservação e recuperação de florestas "
+                      "nativas; para o biocarvão em lavoura, use a **CPR** comum (produto agrícola) como garantia do "
+                      "empréstimo e um **contrato de cessão** do crédito de carbono.\n"
+                      "- Inclua no contrato: permanência do biocarvão no solo, proibição de vender o mesmo crédito duas "
+                      "vezes, quem paga a certificação e o que acontece se o crédito não for emitido."),
         "desagio": "Desconto na pré-venda do carbono (%)",
         "hip": "As taxas e o desconto são hipóteses para negociar: ajuste com a certificadora e o comprador.",
         "col": {"mercado": "Mercado", "aceita": "Biocarvão aceito?", "preco": "Preço (US$/tCO₂e)",
                 "ind": "Viáveis: certificação individual", "agr": "Viáveis: projeto agrupado",
                 "pre": "Viáveis: agrupado + pré-venda", "receita": "Receita de carbono dos viáveis (R$)",
-                "coop": "Receita da cooperativa (R$)"},
+                "coop": "Receita da cooperativa (R$)", "usina": "Receita da usina (R$)",
+                "prod": "Receita dos produtores (R$)"},
         "aceita": {"sim": "🟢 Sim", "possivel": "🟡 Possível", "avaliacao": "🟡 Em avaliação", "nao": "🔴 Não", "—": "—"},
         "escada": "**Quantos cooperados passam a ser viáveis em cada passo** (mercado: {m})",
         "passos": ["Sem carbono", "Certificação individual", "Projeto agrupado", "Agrupado + pré-venda"],
@@ -97,13 +123,39 @@ T = {
         "estrategia": "**2. The cooperative as carbon aggregator**",
         "taxa_ind": "Certification fees, each farmer alone (%)",
         "taxa_agr": "Fees in the cooperative's grouped project (%)",
-        "parcela": "Cooperative's share of carbon revenue (%)",
+        "tit_titulo": "**⚖️ Carbon ownership: who owns the credit and how to split the revenue**",
+        "tit_modelo": "Contract model",
+        "modelos": {"A": "A · Farmer owns, assigns a share", "B": "B · Cooperative develops the project",
+                    "C": "C · Plant sells biochar with carbon"},
+        "tit_desc": {
+            "A": "The farmer owns the credit and assigns, by contract, a share to the cooperative (for the project and "
+                 "MRV) and to the plant. Simplest for the farmer; the cooperative needs a contract with each one.",
+            "B": "The farmer remains the owner, but the cooperative develops the grouped project: it sells everyone's "
+                 "carbon and passes on each farmer's share. This model enables pre-sale.",
+            "C": "The plant sells biochar with the carbon rights already negotiated and gives a price discount. The "
+                 "farmer gets less carbon but pays less for biochar.",
+        },
+        "s_coop": "Cooperative share (%)", "s_usina": "Plant share (%)", "s_prod": "Farmer share",
+        "tit_legal": ("**Legal basis (summary, not legal advice)**\n"
+                      "- Brazil's Law 15,042/2024 (SBCE), art. 43, gives **original ownership** of the credit to the "
+                      "project generator, including owners and usufructuaries of the rural property, and allows "
+                      "contracts for **sharing or assigning** the credits.\n"
+                      "- The contract between generator and project developer must be **recorded in the land "
+                      "registry** of each property.\n"
+                      "- Primary agricultural production was left out of the SBCE regulated segment: today, cropland "
+                      "biochar credits are sold in the **voluntary market**.\n"
+                      "- The **Green CPR** (Decree 10,828/2021) was designed for conserving and restoring native "
+                      "forests; for cropland biochar, use a regular **CPR** (agricultural product) as loan collateral "
+                      "and a **carbon credit assignment contract**.\n"
+                      "- Include in the contract: biochar permanence in the soil, a ban on selling the same credit twice, "
+                      "who pays certification and what happens if the credit is not issued."),
         "desagio": "Discount on carbon pre-sale (%)",
         "hip": "Fees and discount are assumptions to negotiate: adjust with the certifier and the buyer.",
         "col": {"mercado": "Market", "aceita": "Biochar accepted?", "preco": "Price (US$/tCO₂e)",
                 "ind": "Viable: individual certification", "agr": "Viable: grouped project",
                 "pre": "Viable: grouped + pre-sale", "receita": "Carbon revenue of viable members (R$)",
-                "coop": "Cooperative revenue (R$)"},
+                "coop": "Cooperative revenue (R$)", "usina": "Plant revenue (R$)",
+                "prod": "Farmers' revenue (R$)"},
         "aceita": {"sim": "🟢 Yes", "possivel": "🟡 Possible", "avaliacao": "🟡 Under review", "nao": "🔴 No", "—": "—"},
         "escada": "**How many members become viable at each step** (market: {m})",
         "passos": ["No carbon", "Individual certification", "Grouped project", "Grouped + pre-sale"],
@@ -158,11 +210,20 @@ def _cenario(cultura, adub, bio, preco, frete, juros, dose, mercado, taxa, preve
     return c
 
 
+def taxa_efetiva(taxa: float, parcela_produtor: float) -> float:
+    """Fração da receita bruta de carbono que NÃO chega ao produtor (taxas + parcelas de cooperativa e usina)."""
+    return 1 - (1 - taxa) * parcela_produtor
+
+
 def carteira_por_mercado(d: pd.DataFrame, perfis: pd.DataFrame, preco, frete, juros, dose,
-                         taxa_ind, taxa_agr, parcela, desagio) -> tuple[pd.DataFrame, dict]:
-    """Para cada mercado: viáveis com certificação individual, com projeto agrupado e com agrupado + pré-venda."""
+                         taxa_ind, taxa_agr, s_coop, s_usina, desagio) -> tuple[pd.DataFrame, dict]:
+    """Para cada mercado: viáveis com certificação individual, com projeto agrupado e com agrupado + pré-venda.
+    s_coop e s_usina: parcelas da receita líquida de carbono que ficam com a cooperativa e com a usina."""
     cache = {}
-    estrategias = {"ind": (taxa_ind, False), "agr": (taxa_agr + parcela, False), "pre": (taxa_agr + parcela, True)}
+    s_prod = max(0.0, 1 - s_coop - s_usina)
+    estrategias = {"ind": (taxa_efetiva(taxa_ind, 1 - s_usina), False),
+                   "agr": (taxa_efetiva(taxa_agr, s_prod), False),
+                   "pre": (taxa_efetiva(taxa_agr, s_prod), True)}
     linhas, detalhe = [], {}
     for mk in ORDEM_MERCADOS:
         cont = {e: 0 for e in estrategias}
@@ -193,9 +254,10 @@ def carteira_por_mercado(d: pd.DataFrame, perfis: pd.DataFrame, preco, frete, ju
                 if semaforo(p) == "verde":
                     cont[e] += 1
                     receita[e] += co2_ha * row.area_ha * medio * CAMBIO
+        liq = receita["pre"] * (1 - taxa_agr)
         linhas.append({"chave": mk, "ind": cont["ind"], "agr": cont["agr"], "pre": cont["pre"],
-                       "receita_bruta": receita["pre"], "receita_liq": receita["pre"] * (1 - taxa_agr - parcela),
-                       "receita_coop": receita["pre"] * parcela})
+                       "receita_bruta": receita["pre"], "receita_produtores": liq * s_prod,
+                       "receita_coop": liq * s_coop, "receita_usina": liq * s_usina})
         detalhe[mk] = cont
     return pd.DataFrame(linhas), detalhe
 
@@ -232,32 +294,63 @@ def _escada(valores: list[int], rotulos: list[str], total: int) -> str:
     return f'<div class="bc-card" style="height:auto">{linhas}</div>'
 
 
+MODELOS = {"A": (5.0, 5.0), "B": (10.0, 5.0), "C": (5.0, 30.0)}   # (cooperativa %, usina %) de partida
+
+
+def _aplicar_modelo(st):
+    m = st.session_state.get("tit_modelo", "B")
+    st.session_state["tit_coop"], st.session_state["tit_usina"] = MODELOS.get(m, MODELOS["B"])
+
+
+def render_titularidade(st, lang: str = "pt") -> tuple[float, float]:
+    """Seção de titularidade: modelo de contrato e divisão da receita líquida de carbono."""
+    t = T[lang]
+    for k, v in zip(("tit_coop", "tit_usina"), MODELOS["B"]):
+        st.session_state.setdefault(k, v)
+    with st.container(border=True):
+        st.markdown(t["tit_titulo"])
+        m = st.radio(t["tit_modelo"], list(MODELOS), format_func=lambda k: t["modelos"][k], horizontal=True,
+                     key="tit_modelo", index=1, on_change=_aplicar_modelo, args=(st,))
+        st.caption(t["tit_desc"][m])
+        f1, f2, f3 = st.columns(3)
+        s_coop = f1.number_input(t["s_coop"], 0.0, 100.0, step=1.0, key="tit_coop") / 100
+        s_usina = f2.number_input(t["s_usina"], 0.0, 100.0, step=1.0, key="tit_usina") / 100
+        s_prod = max(0.0, 1 - s_coop - s_usina)
+        f3.metric(t["s_prod"], f"{100 * s_prod:.0f}%")
+        with st.expander(t["tit_legal"].split("\n", 1)[0].strip("*"), expanded=False):
+            st.markdown(t["tit_legal"].split("\n", 1)[1])
+    return s_coop, s_usina
+
+
 def render_emissoes(st, d: pd.DataFrame, perfis: pd.DataFrame, preco, frete, juros, dose, lang: str = "pt"):
+    """Mostra a seção e devolve (taxa de certificação do projeto agrupado, parcela da cooperativa, parcela da usina)."""
     t, tx = T[lang], TXT[lang]
     nome = "nome_pt" if lang == "pt" else "nome_en"
     st.divider()
     st.subheader(t["titulo"])
     st.markdown(t["intro"])
 
+    s_coop, s_usina = render_titularidade(st, lang)
+
     with st.container(border=True):
         st.markdown(t["estrategia"])
-        e1, e2, e3, e4 = st.columns(4)
+        e1, e2, e3 = st.columns(3)
         taxa_ind = e1.number_input(t["taxa_ind"], 0.0, 90.0, 25.0, 1.0, key="em_tind") / 100
         taxa_agr = e2.number_input(t["taxa_agr"], 0.0, 90.0, 12.0, 1.0, key="em_tagr") / 100
-        parcela = e3.number_input(t["parcela"], 0.0, 50.0, 5.0, 1.0, key="em_parc") / 100
-        desagio = e4.number_input(t["desagio"], 0.0, 80.0, 20.0, 1.0, key="em_des") / 100
+        desagio = e3.number_input(t["desagio"], 0.0, 80.0, 20.0, 1.0, key="em_des") / 100
         st.caption(t["hip"])
 
     @st.cache_data(show_spinner="…")
-    def _calc(d_json, preco, frete, juros, dose, taxa_ind, taxa_agr, parcela, desagio):
+    def _calc(d_json, preco, frete, juros, dose, taxa_ind, taxa_agr, s_coop, s_usina, desagio):
         import io
         dd = pd.read_json(io.StringIO(d_json), orient="records", dtype=False)
         for col in ("area_ha", "ph", "v_pct", "argila_pct", "c_org_gkg"):
             dd[col] = pd.to_numeric(dd[col], errors="coerce")
-        return carteira_por_mercado(dd, perfis, preco, frete, juros, dose, taxa_ind, taxa_agr, parcela, desagio)
+        return carteira_por_mercado(dd, perfis, preco, frete, juros, dose, taxa_ind, taxa_agr, s_coop, s_usina,
+                                    desagio)
 
     res, _ = _calc(d.to_json(orient="records", force_ascii=False), preco, frete, juros, dose,
-                   taxa_ind, taxa_agr, parcela, desagio)
+                   taxa_ind, taxa_agr, s_coop, s_usina, desagio)
     tot = len(d)
 
     # 1. mercados
@@ -269,14 +362,14 @@ def render_emissoes(st, d: pd.DataFrame, perfis: pd.DataFrame, preco, frete, jur
         c["preco"]: [f"{MERCADOS[k]['preco_min']:.0f}–{MERCADOS[k]['preco_max']:.0f}" if MERCADOS[k]["preco_max"]
                      else "—" for k in res.chave],
         c["ind"]: res["ind"], c["agr"]: res["agr"], c["pre"]: res["pre"],
-        c["receita"]: res["receita_bruta"].round(0), c["coop"]: res["receita_coop"].round(0),
+        c["receita"]: res["receita_bruta"].round(0), c["prod"]: res["receita_produtores"].round(0),
+        c["coop"]: res["receita_coop"].round(0), c["usina"]: res["receita_usina"].round(0),
     })
     cfg = {}
     if hasattr(st, "column_config"):
         cc = st.column_config
         cfg = {c[k]: cc.ProgressColumn(c[k], min_value=0, max_value=max(tot, 1), format="%d") for k in ("ind", "agr", "pre")}
-        cfg.update({c["receita"]: cc.NumberColumn(c["receita"], format="R$ %.0f"),
-                    c["coop"]: cc.NumberColumn(c["coop"], format="R$ %.0f")})
+        cfg.update({c[k]: cc.NumberColumn(c[k], format="R$ %.0f") for k in ("receita", "prod", "coop", "usina")})
     st.dataframe(tab, hide_index=True, width="stretch", column_config=cfg)
 
     # rota sugerida: melhor mercado que já aceita biocarvão
@@ -300,6 +393,7 @@ def render_emissoes(st, d: pd.DataFrame, perfis: pd.DataFrame, preco, frete, jur
     st.markdown(t["c_titulo"])
     st.caption(t["c_intro"])
     cc_ = t["c_col"]
+    s_prod = max(0.0, 1 - s_coop - s_usina)
     base = pd.DataFrame({
         cc_["residuo"]: [r[1] if lang == "pt" else r[2] for r in RESIDUOS],
         cc_["t_ano"]: [0.0] * len(RESIDUOS),
@@ -335,3 +429,4 @@ def render_emissoes(st, d: pd.DataFrame, perfis: pd.DataFrame, preco, frete, jur
                                         c=_n(out[cc_["co2"]].sum(), lang), r=_brl(out[cc_["receita"]].sum(), lang),
                                         m=MERCADOS[mk][nome]))
     st.caption(t["c_nota"])
+    return taxa_agr, s_coop, s_usina

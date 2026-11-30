@@ -78,3 +78,9 @@ The **🤝 Cooperative dashboard** tab (`aba_cooperativa.py`) takes a CSV of mem
 ### Emissions trading in the cooperative dashboard
 
 `coop_emissoes.py` adds: (1) a comparison of carbon markets (Puro/CRCF, SBCE, J-Credit/GX, UK ETS, EU ETS, California) for the cooperative's portfolio, with viable members under individual certification, the cooperative's grouped project and carbon pre-sale (paid at planting, at a discount, reducing the loan), plus carbon and cooperative revenue; (2) the suggested route and step-by-step guide; (3) a feedstock calculator (rice husk, straw, bagasse, wood chips, prunings, poultry litter, manure, sludge) giving biochar, area covered and credits per year. Fees, cooperative share and discount are editable assumptions.
+
+## Biochar plant, credit structures and carbon ownership
+
+- **🏭 Biochar plant** (`aba_usina.py`, `usina.py`): levelised cost of biochar made from the agro-industry's or cooperative's residue, credited by pyrolysis heat replacing fuel and the plant's carbon share; minimum selling price, NPV, IRR, payback, cost breakdown and NPV × price curve. A button sends the price (and freight) to the Cooperative dashboard. New profile: **Agro-industry**. Investment, costs, yield and heat are starting values to replace with the supplier's quote.
+- **🛡️ Credit structures** (`coop_credito.py`, in the Cooperative dashboard): cumulative effect of withholding instalments at harvest delivery, crop insurance, harvest-aligned term and cheaper funding on late-payment risk, expected loss and viable members.
+- **⚖️ Carbon ownership** (`coop_emissoes.py`): contract models, split of net carbon revenue among farmer, cooperative and plant (used in viability and plant calculations) and a legal summary (Law 15,042/2024, art. 43; land-registry recording; regular CPR + assignment contract). Not legal advice.

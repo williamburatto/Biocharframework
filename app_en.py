@@ -17,6 +17,7 @@ from aba_brasil import ROTULO_BRASIL_EN as ROTULO_BRASIL, render_brasil_en as re
 from aba_inicio import ROTULO_INICIO_EN as ROTULO_INICIO, render_inicio_en as render_inicio
 from abas import ROTULO_TECNICO_EN as ROTULO_TECNICO, criar_abas
 from aba_cooperativa import ROTULO_COOP_EN as ROTULO_COOP, render_cooperativa_en as render_cooperativa
+from aba_usina import ROTULO_USINA_EN as ROTULO_USINA, render_usina_en as render_usina
 from fundo import ParametrosFundo, simular_fundo, curva_subordinacao, subordinacao_minima
 from validacao import (PRESETS_BIOCARVAO, REFERENCIAS, validar_produtividade, validar_carbono,
                        calibrar_fatores_adubacao, elegibilidade_presets, FAIXAS_LITERATURA, PRECOS_VIAVEIS_ETS,
@@ -322,10 +323,10 @@ with st.expander("How to use this app", expanded=False):
         "All tabs update.\n"
         "4. The **Technical analyses** tab groups the ranking, the validation against the literature, the base paper, the sensitivity analysis and the data.")
 
-aba_ini, aba_mun, aba_r, aba_br, aba_v, aba_mk, aba_res, aba_f, aba_val, aba_gcb, aba1, aba2, aba3, aba4, aba5, aba_coop = criar_abas(
+aba_ini, aba_mun, aba_r, aba_br, aba_v, aba_mk, aba_res, aba_f, aba_val, aba_gcb, aba1, aba2, aba3, aba4, aba5, aba_coop, aba_usina = criar_abas(
     st, [ROTULO_INICIO, "My municipality", "PR and SC ranking", ROTULO_BRASIL, "Two benefits", ROTULO_MERCADOS, "Operation summary", "Embedded credit and fund",
      "Validation (literature)", "Framework (GCB paper)", "NPV distribution", "Loan cash flow",
-     "Sensitivity", "Soils (BDsolos)", "Data", ROTULO_COOP], ROTULO_TECNICO)
+     "Sensitivity", "Soils (BDsolos)", "Data", ROTULO_COOP, ROTULO_USINA], ROTULO_TECNICO)
 
 with aba_res:
     # --------------------------------------------------------------------------- resultado
@@ -848,3 +849,6 @@ with aba_ini:
 
 with aba_coop:
     render_cooperativa(st, carregar_perfis_app())
+
+with aba_usina:
+    render_usina(st)

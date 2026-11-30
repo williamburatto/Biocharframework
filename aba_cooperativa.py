@@ -15,7 +15,8 @@ import numpy as np
 import pandas as pd
 
 import estilo
-from coop_emissoes import render_emissoes
+from coop_credito import render_credito
+from coop_emissoes import render_emissoes, taxa_efetiva
 from assistente import ADUBACOES, BIOCARVOES, CULTURAS_ASSIST, TXT, confianca, montar_cenario, perfil_talhao, semaforo
 from bdsolos import contagem_fontes, filtrar
 from simulador import simular
@@ -311,8 +312,10 @@ def render_cooperativa(st, perfis, lang: str = "pt"):
         c1, c2, c3, c4, c5, c6 = st.columns(6)
         p_ind = c1.number_input(t["p_ind"], 0.0, 10_000.0, 1200.0, 50.0, key="coop_pind")
         f_ind = c2.number_input(t["f_ind"], 0.0, 2_000.0, 150.0, 10.0, key="coop_find")
-        p_conj = c3.number_input(t["p_conj"], 0.0, 10_000.0, 800.0, 50.0, key="coop_pconj")
-        f_conj = c4.number_input(t["f_conj"], 0.0, 2_000.0, 80.0, 10.0, key="coop_fconj")
+        st.session_state.setdefault("coop_pconj", 800.0)
+        st.session_state.setdefault("coop_fconj", 80.0)
+        p_conj = c3.number_input(t["p_conj"], 0.0, 10_000.0, step=50.0, key="coop_pconj")
+        f_conj = c4.number_input(t["f_conj"], 0.0, 2_000.0, step=10.0, key="coop_fconj")
         juros = c5.number_input(t["juros"], 0.0, 60.0, 18.0, 0.5, key="coop_juros") / 100
         dose = c6.number_input(t["dose"], 0.5, 20.0, 2.0, 0.5, key="coop_dose")
 
@@ -412,7 +415,9 @@ def render_cooperativa(st, perfis, lang: str = "pt"):
                        "text/csv", key="coop_d4")
     st.caption(t["nota"])
 
-    render_emissoes(st, d, perfis, p_conj, f_conj, juros, dose, lang)
+    taxa_agr, s_coop, s_usina = render_emissoes(st, d, perfis, p_conj, f_conj, juros, dose, lang)
+    render_credito(st, d, perfis, p_conj, f_conj, juros, dose,
+                   taxa_efetiva(taxa_agr, max(0.0, 1 - s_coop - s_usina)), lang)
 
 
 def render_cooperativa_en(st, perfis, lang: str = "en"):
