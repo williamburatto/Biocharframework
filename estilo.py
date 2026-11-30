@@ -133,8 +133,15 @@ _ILUSTRACAO = f"""
 
 @lru_cache(maxsize=None)
 def _b64(nome: str) -> str:
-    arq = ASSETS / nome
-    return base64.b64encode(arq.read_bytes()).decode("ascii") if arq.exists() else ""
+    """Logo em base64: procura em assets/ e na raiz do app; se não achar, usa a cópia embutida em logos_b64.py."""
+    for arq in (ASSETS / nome, Path(__file__).with_name(nome)):
+        if arq.exists():
+            return base64.b64encode(arq.read_bytes()).decode("ascii")
+    try:
+        from logos_b64 import LOGOS_B64
+        return LOGOS_B64.get(nome, "")
+    except ImportError:
+        return ""
 
 
 def logos_html(altura: int = 44, lang: str = "pt", fundo: str = "#FFFFFF") -> str:
