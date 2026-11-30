@@ -6,6 +6,13 @@ arquivos externos nem de licenças.
 
 from __future__ import annotations
 
+import base64
+from functools import lru_cache
+from pathlib import Path
+
+ASSETS = Path(__file__).with_name("assets")
+LOGOS = [("logo_unisenai.png", "UniSENAI"), ("logo_udesc.png", "UDESC")]
+
 # ----------------------------------------------------------------------------- paleta
 VERDE = "#2E7D4F"
 VERDE_ESCURO = "#1B4D33"
@@ -76,10 +83,10 @@ CSS = f"""
 
 # ----------------------------------------------------------------------------- cabeçalho ilustrado
 TEXTOS = {
-    "pt": {"titulo": "BioCrédito Agro",
+    "pt": {"por": "Desenvolvido por", "titulo": "BioCrédito Agro",
            "sub": "Biocarvão no solo, crédito para o produtor e carbono certificado",
            "selos": ["Solo real da Embrapa", "Crédito P2P", "Mercados de carbono"]},
-    "en": {"titulo": "BioCrédito Agro",
+    "en": {"por": "Developed by", "titulo": "BioCrédito Agro",
            "sub": "Biochar in the soil, credit for farmers and certified carbon",
            "selos": ["Real Embrapa soil data", "P2P credit", "Carbon markets"]},
 }
@@ -124,6 +131,24 @@ _ILUSTRACAO = f"""
 """
 
 
+@lru_cache(maxsize=None)
+def _b64(nome: str) -> str:
+    arq = ASSETS / nome
+    return base64.b64encode(arq.read_bytes()).decode("ascii") if arq.exists() else ""
+
+
+def logos_html(altura: int = 44, lang: str = "pt", fundo: str = "#FFFFFF") -> str:
+    """Faixa com os logos das instituições (UniSENAI e UDESC)."""
+    imgs = "".join(f'<img src="data:image/png;base64,{_b64(n)}" alt="{alt}" title="{alt}" '
+                   f'style="height:{altura}px;width:auto;border-radius:6px;display:block">'
+                   for n, alt in LOGOS if _b64(n))
+    if not imgs:
+        return ""
+    return (f'<div style="display:inline-flex;align-items:center;gap:14px;background:{fundo};border-radius:12px;'
+            f'padding:6px 12px"><span style="font-size:.75rem;color:#4B5563;font-weight:600">'
+            f'{TEXTOS[lang]["por"]}</span>{imgs}</div>')
+
+
 def cabecalho(lang: str = "pt") -> str:
     t = TEXTOS[lang]
     selos = "".join(
@@ -136,6 +161,7 @@ def cabecalho(lang: str = "pt") -> str:
     <div style="font-size:2.0rem;font-weight:800;letter-spacing:.3px;line-height:1.1">{t['titulo']}</div>
     <div style="font-size:1.05rem;opacity:.92;margin:6px 0 12px 0">{t['sub']}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">{selos}</div>
+    <div style="margin-top:12px">{logos_html(40, lang)}</div>
   </div>
   <div style="flex:1 1 360px;max-width:560px;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.35)">
     {_ILUSTRACAO}
@@ -219,6 +245,10 @@ def segmento(st, rotulo, opcoes, format_func=lambda x: x, key=None, default=None
         return default if v is None else v
     return st.radio(rotulo, opcoes, format_func=format_func, key=key, horizontal=True,
                     index=list(opcoes).index(default))
+
+
+def rodape_lateral(lang: str = "pt") -> str:
+    return f'<div style="margin-top:18px;text-align:center">{logos_html(38, lang)}</div>'
 
 
 def aplicar(st, lang: str = "pt"):

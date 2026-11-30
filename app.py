@@ -63,3 +63,6 @@ if st.query_params.get("perfil") != perfil:
 estilo.aplicar(st, lang)
 
 runpy.run_path(str(Path(__file__).with_name(IDIOMAS[lang][1])), run_name="__main__")
+
+with st.sidebar:
+    st.markdown(estilo.rodape_lateral(lang), unsafe_allow_html=True)
