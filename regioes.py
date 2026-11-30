@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from simulador import Cenario, simular
+from bdsolos import contagem_fontes, rotulo_fonte
 
 
 def veredito(p_sem: float, p_com: float, limiar: float) -> str:
@@ -92,7 +93,8 @@ def detalhar_municipio(cenario: Cenario, perfis: pd.DataFrame, uf: str, municipi
                             estado["c_org_gkg"].median(), estado["estoque_c_0_20_tha"].median()],
     })
     m.update({
-        "uf": uf, "municipio": municipio, "n_perfis": len(g),
+        "uf": uf, "municipio": municipio, "n_perfis": contagem_fontes(g)[0], "n_estimados": contagem_fontes(g)[1],
+        "fonte_solo": rotulo_fonte(contagem_fontes(g)[1]),
         "classes_solo": g["classe_n1"].value_counts().head(3).to_dict(),
         "anual": anual, "solo": solo, "resumo": r, "resultado": out,
         "resposta_necessaria_sem_carbono": r["resposta_equilibrio_sem_carbono_mediana"],
@@ -122,7 +124,9 @@ def avaliar_municipios(cenario: Cenario, perfis: pd.DataFrame, ufs=("PR", "SC"),
         linha = {
             "uf": uf,
             "municipio": mun,
-            "n_perfis": len(g),
+            "n_perfis": contagem_fontes(g)[0],
+            "n_estimados": contagem_fontes(g)[1],
+            "fonte_solo": rotulo_fonte(contagem_fontes(g)[1]),
             "lat": float(geo["lat"].mean()) if len(geo) else np.nan,
             "lon": float(geo["lon"].mean()) if len(geo) else np.nan,
             "classe_solo_predominante": g["classe_n1"].mode().iat[0] if g["classe_n1"].notna().any() else "",

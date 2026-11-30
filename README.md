@@ -5,7 +5,8 @@ Simulador Monte Carlo do framework BioCrédito Agro: biocarvão aplicado na lavo
 ## Arquivos
 
 - `simulador.py` — núcleo de cálculo, sem dependência de interface. Importável em notebooks, scripts ou outros apps.
-- `app.py` — interface Streamlit.
+- `app.py` — entrada do app, com seletor Português / English na barra lateral.
+- `app_pt.py` — interface Streamlit em português; `app_en.py` — em inglês (gerada).
 - `bdsolos.py` — pré-processamento e consultas aos perfis do BDsolos.
 - `regioes.py` — avaliação e ranking de municípios (PR e SC).
 - `fundo.py` — fundo com cotas sênior (investidores e P2P) e subordinada (cooperativa), com cascata e inadimplência correlacionada.
@@ -22,7 +23,7 @@ python simulador.py          # cenário-base no terminal
 streamlit run app.py         # interface web
 ```
 
-Para encaixar num app Streamlit multipágina existente, copie `app.py` para a pasta `pages/` (ex.: `pages/3_BioCredito.py`) e deixe `simulador.py` na raiz do app. Remova a linha `st.set_page_config` se o app principal já a define.
+Para encaixar num app Streamlit multipágina existente, copie `app_pt.py` para a pasta `pages/` (ex.: `pages/3_BioCredito.py`) e deixe `simulador.py` na raiz do app. Remova a linha `st.set_page_config` se o app principal já a define.
 
 ## Uso programático
 
@@ -101,7 +102,7 @@ A resposta de produtividade depende de pH, V%, argila e C orgânico (`resposta_m
 
 ## Versão em inglês
 
-`app_en.py` é a interface em inglês, com a mesma lógica (ver `README_EN.md`). No Streamlit Cloud, crie um segundo app no mesmo repositório com o arquivo principal `app_en.py`. Ela é gerada a partir do `app.py` por `python gerar_app_en.py`; depois de mudar o `app.py`, rode o gerador de novo.
+`app_en.py` é a interface em inglês, com a mesma lógica (ver `README_EN.md`). O `app.py` mostra um seletor Português / English na barra lateral, num único endereço; para abrir direto em inglês, acrescente `?lang=en` ao endereço. A versão em inglês é gerada a partir do `app_pt.py` por `python gerar_app_en.py`; depois de mudar o `app_pt.py`, rode o gerador de novo.
 
 ## Abas do app
 
@@ -164,3 +165,11 @@ Valores padrão são ilustrativos. Antes de usar em artigo ou decisão de crédi
 - `aba_inicio.py`: aba "Início rápido" (PT) / "Quick start" (EN). `aba_brasil.py` ganhou o modo de resposta instantânea.
 - `precalculado.csv`: 11.088 combinações pré-calculadas. Para regenerar após mudar o modelo: `python assistente.py` (≈2 min).
 - Requer `reportlab` (já em requirements.txt) para o relatório em PDF.
+
+## Perfis de usuário
+
+A barra lateral tem um seletor **Perfil** (Visão geral, Produtor rural, Cooperativa, Fintech / investidor, Pesquisador, Todas as abas). Cada perfil mostra no topo só as abas que interessam a ele; as demais ficam em **Análises técnicas**. Para mudar as abas de um perfil, edite `PERFIS` em `abas.py`. Link direto para um perfil: acrescente `?perfil=fintech` (ou `produtor`, `cooperativa`, `pesquisador`, `todas`) ao endereço do app, por exemplo `?lang=en&perfil=fintech`.
+
+## Complemento com SoilGrids
+
+Municípios com menos de 3 perfis medidos no BDsolos podem ser completados com o mapa global **SoilGrids 2.0** (ISRIC, 5 km; Poggio et al., 2021, CC BY 4.0), ajustado aos dados da Embrapa. A opção **Completar com SoilGrids** fica na barra lateral (ligada por padrão); esses municípios aparecem com a fonte "BDsolos + SoilGrids" e confiança **baixa**. Os perfis estimados estão em `perfis_soilgrids_complemento.csv` (389 municípios), a calibração em `perfis_soilgrids_calibracao.json` e a validação em `perfis_soilgrids_validacao.txt`. Para regenerar: coloque os 9 arquivos `*_mean_5000.tif` (pH, argila e carbono, camadas 0–5, 5–15 e 15–30 cm) em `dados_soilgrids/` e rode `python soilgrids.py` (precisa do pacote `tifffile`; o app no Streamlit Cloud não precisa dos .tif). Os scripts do artigo usam só os perfis medidos (`carregar_perfis(..., soilgrids=False)`, o padrão).

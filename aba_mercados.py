@@ -119,12 +119,17 @@ def render_mercados(st, cenario, perfis, lang: str = "pt"):
         col["acesso"]: [t["hip"] if h else t["real"] for h in resumo.hipotetico],
     })
     st.markdown(t["res"] + f" ({int(resumo.n_municipios.iloc[0])})")
-    st.bar_chart(tab.set_index(col["mercado"])[[col["viaveis"]]], horizontal=True)
+    try:
+        st.bar_chart(tab, x=col["mercado"], y=col["viaveis"], color=col["acesso"], horizontal=True,
+                     sort=f"-{col['viaveis']}")
+    except Exception:
+        st.bar_chart(tab.set_index(col["mercado"])[[col["viaveis"]]], horizontal=True, color="#2E7D4F")
     st.dataframe(tab, hide_index=True, width="stretch")
 
     st.markdown(f"**{t['curva']}**")
     cv = _curva_c(cenario, cenario.to_dict(), ufs, minp, nsim, limiar)
-    st.line_chart(cv.rename(columns={"preco": t["eixo_x"], "viaveis": t["eixo_y"]}).set_index(t["eixo_x"]))
+    st.area_chart(cv.rename(columns={"preco": t["eixo_x"], "viaveis": t["eixo_y"]}).set_index(t["eixo_x"]),
+                  color="#2E7D4F")
     st.caption(t["curva_cap"])
 
     k_sel = st.selectbox(t["sel"], list(resumo.chave), format_func=lambda k: MERCADOS[k][nome], key="mk_4")

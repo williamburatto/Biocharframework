@@ -76,191 +76,191 @@ def brl(x: float) -> str:
 
 # --------------------------------------------------------------------------- entradas
 with st.sidebar:
-    st.header("Field and crop")
-    cultura = st.selectbox("Crop", list(CULTURAS), format_func=lambda k: CROP_EN.get(k, k))
-    ref = CULTURAS[cultura]
-    st.caption("Approximate reference values: replace with the cooperative's, CONAB or CEPEA data.")
-    area = st.number_input("Area (ha)", 1.0, 10_000.0, 50.0, step=5.0)
-    y0 = st.number_input("Baseline yield Y₀ (t/ha)", 0.1, 200.0, ref["produtividade_t_ha"], step=0.1,
-                         key=f"y0_{cultura}")
-    p_cult = st.number_input("Crop price (R$/t)", 10.0, 50_000.0, ref["preco_r_t"], step=50.0,
-                             key=f"preco_{cultura}")
-    p_cv = st.slider("Price volatility (CV)", 0.0, 0.5, ref["cv_preco"], 0.01, key=f"cv_{cultura}")
-    margem = st.number_input("Baseline margin without biochar (R$/ha/yr)", 0.0, 20_000.0, ref["margem_r_ha"],
-                             step=100.0, key=f"margem_{cultura}")
-    fator_cult = st.slider("Crop response factor to biochar", 0.0, 2.0, ref["fator_resposta"], 0.05,
-                           key=f"fator_{cultura}",
-                           help="Multiplies the relative yield increase. Keep it at 1.0 until field trials of this crop indicate another value.")
-    frac_margem = st.slider("Share of margin available for debt service", 0.1, 1.0, 0.6, 0.05)
-    p_quebra = st.slider("Annual probability of a climate-driven crop loss (ZARC)", 0.0, 0.6, 0.15, 0.01)
-    perda_quebra = st.slider("Loss when it occurs", 0.0, 1.0, 0.35, 0.05)
+    with st.expander("Field and crop", expanded=True):
+        cultura = st.selectbox("Crop", list(CULTURAS), format_func=lambda k: CROP_EN.get(k, k))
+        ref = CULTURAS[cultura]
+        st.caption("Approximate reference values: replace with the cooperative's, CONAB or CEPEA data.")
+        area = st.number_input("Area (ha)", 1.0, 10_000.0, 50.0, step=5.0)
+        y0 = st.number_input("Baseline yield Y₀ (t/ha)", 0.1, 200.0, ref["produtividade_t_ha"], step=0.1,
+                             key=f"y0_{cultura}")
+        p_cult = st.number_input("Crop price (R$/t)", 10.0, 50_000.0, ref["preco_r_t"], step=50.0,
+                                 key=f"preco_{cultura}")
+        p_cv = st.slider("Price volatility (CV)", 0.0, 0.5, ref["cv_preco"], 0.01, key=f"cv_{cultura}")
+        margem = st.number_input("Baseline margin without biochar (R$/ha/yr)", 0.0, 20_000.0, ref["margem_r_ha"],
+                                 step=100.0, key=f"margem_{cultura}")
+        fator_cult = st.slider("Crop response factor to biochar", 0.0, 2.0, ref["fator_resposta"], 0.05,
+                               key=f"fator_{cultura}",
+                               help="Multiplies the relative yield increase. Keep it at 1.0 until field trials of this crop indicate another value.")
+        frac_margem = st.slider("Share of margin available for debt service", 0.1, 1.0, 0.6, 0.05)
+        p_quebra = st.slider("Annual probability of a climate-driven crop loss (ZARC)", 0.0, 0.6, 0.15, 0.01)
+        perda_quebra = st.slider("Loss when it occurs", 0.0, 1.0, 0.35, 0.05)
 
-    st.header("Soil profiles (Embrapa BDsolos)")
-    usar_bdsolos = st.checkbox("Sample real BDsolos profiles", value=True,
-                               help="Each simulation draws one profile (0–20 cm layer) from the filtered region.")
-    perfis_sel = None
-    if usar_bdsolos:
-        perfis_todos = carregar_perfis_app()
-        if perfis_todos is None:
-            st.warning("File perfis_bdsolos_0_20.csv not found. Generate it with: "
+    with st.expander("Soil profiles (Embrapa BDsolos)", expanded=False):
+        usar_bdsolos = st.checkbox("Sample real BDsolos profiles", value=True,
+                                   help="Each simulation draws one profile (0–20 cm layer) from the filtered region.")
+        perfis_sel = None
+        if usar_bdsolos:
+            perfis_todos = carregar_perfis_app()
+            if perfis_todos is None:
+                st.warning("File perfis_bdsolos_0_20.csv not found. Generate it with: "
                        "python bdsolos.py bd_solos_para_redape.csv perfis_bdsolos_0_20.csv")
-        else:
-            ufs = sorted(perfis_todos["uf"].unique())
-            uf_b = st.selectbox("State", ufs, index=ufs.index("PR") if "PR" in ufs else 0)
-            muns = ["(todos)"] + sorted(perfis_todos.loc[perfis_todos["uf"] == uf_b, "municipio"].unique())
-            mun_b = st.selectbox("Municipality", muns)
-            usar_raio = st.checkbox("Filter by radius around coordinates", value=False)
-            lat_b = lon_b = raio_b = None
-            if usar_raio:
-                lat_b = st.number_input("Latitude (decimal degrees)", -34.0, 6.0, -25.0, step=0.01)
-                lon_b = st.number_input("Longitude (decimal degrees)", -74.0, -28.0, -50.2, step=0.01)
-                raio_b = st.slider("Radius (km)", 5, 300, 50, 5)
-            classes = sorted(perfis_todos["classe_n1"].dropna().unique())
-            classes_b = st.multiselect("Soil classes (level 1, Brazilian system)", classes)
-            so_agri = st.checkbox("Only profiles with recorded agricultural use", value=False)
-            perfis_sel = filtrar(perfis_todos, uf=None if usar_raio else uf_b,
-                                 municipio=None if (mun_b == "(todos)" or usar_raio) else mun_b,
-                                 lat=lat_b, lon=lon_b, raio_km=raio_b,
-                                 classes_n1=classes_b or None, so_uso_agricola=so_agri)
-            st.caption(f"{len(perfis_sel)} profiles selected")
-            if len(perfis_sel) < 5:
-                st.warning("Few profiles: widen the filter (whole state or larger radius).")
+            else:
+                ufs = sorted(perfis_todos["uf"].unique())
+                uf_b = st.selectbox("State", ufs, index=ufs.index("PR") if "PR" in ufs else 0)
+                muns = ["(todos)"] + sorted(perfis_todos.loc[perfis_todos["uf"] == uf_b, "municipio"].unique())
+                mun_b = st.selectbox("Municipality", muns)
+                usar_raio = st.checkbox("Filter by radius around coordinates", value=False)
+                lat_b = lon_b = raio_b = None
+                if usar_raio:
+                    lat_b = st.number_input("Latitude (decimal degrees)", -34.0, 6.0, -25.0, step=0.01)
+                    lon_b = st.number_input("Longitude (decimal degrees)", -74.0, -28.0, -50.2, step=0.01)
+                    raio_b = st.slider("Radius (km)", 5, 300, 50, 5)
+                classes = sorted(perfis_todos["classe_n1"].dropna().unique())
+                classes_b = st.multiselect("Soil classes (level 1, Brazilian system)", classes)
+                so_agri = st.checkbox("Only profiles with recorded agricultural use", value=False)
+                perfis_sel = filtrar(perfis_todos, uf=None if usar_raio else uf_b,
+                                     municipio=None if (mun_b == "(todos)" or usar_raio) else mun_b,
+                                     lat=lat_b, lon=lon_b, raio_km=raio_b,
+                                     classes_n1=classes_b or None, so_uso_agricola=so_agri)
+                st.caption(f"{len(perfis_sel)} profiles selected")
+                if len(perfis_sel) < 5:
+                    st.warning("Few profiles: widen the filter (whole state or larger radius).")
 
-    st.header("Soil")
-    st.caption("With BDsolos on, the pH and base saturation below only fill gaps in the profiles.")
-    ph = st.slider("pH (water)", 4.0, 7.5, 5.4, 0.1)
-    v = st.slider("Base saturation, V (%)", 10.0, 90.0, 50.0, 1.0)
-    t_solo = st.slider("Mean soil temperature (°C)", 10.0, 30.0, 21.0, 0.5)
-    corrigir = st.checkbox("Limed cropland (apply minimum pH and base saturation)", value=True,
-                           help="BDsolos profiles mostly come from old surveys under native vegetation or pasture. In limed cropland, "
+    with st.expander("Soil", expanded=False):
+        st.caption("With BDsolos on, the pH and base saturation below only fill gaps in the profiles.")
+        ph = st.slider("pH (water)", 4.0, 7.5, 5.4, 0.1)
+        v = st.slider("Base saturation, V (%)", 10.0, 90.0, 50.0, 1.0)
+        t_solo = st.slider("Mean soil temperature (°C)", 10.0, 30.0, 21.0, 0.5)
+        corrigir = st.checkbox("Limed cropland (apply minimum pH and base saturation)", value=True,
+                               help="BDsolos profiles mostly come from old surveys under native vegetation or pasture. In limed cropland, "
                                 "current pH and base saturation are higher, and the response to biochar tends to be smaller.")
-    ph_min = st.slider("Minimum pH in cropland", 4.5, 6.5, 5.5, 0.1) if corrigir else None
-    v_min = st.slider("Minimum base saturation in cropland (%)", 30.0, 80.0, 60.0, 1.0) if corrigir else None
+        ph_min = st.slider("Minimum pH in cropland", 4.5, 6.5, 5.5, 0.1) if corrigir else None
+        v_min = st.slider("Minimum base saturation in cropland (%)", 30.0, 80.0, 60.0, 1.0) if corrigir else None
 
-    st.header("Soil health (Embrapa)")
-    st.caption("Soil Health BR platform / BioAS: saudedosolo.embrapa.gov.br/plataforma-publica")
-    fonte_saude = st.radio("Source", ["nenhuma", "municipio", "laudo"],
-                           format_func={"nenhuma": "Do not use", "municipio": "Municipality class",
-                                        "laudo": "BioAS report of the field"}.get)
-    saude_kw = {"fonte": fonte_saude}
-    if fonte_saude == "municipio":
-        arq = st.file_uploader("Municipality CSV (uf, municipio, classe_saude, n_amostras)", type="csv")
-        if arq is not None:
-            try:
-                mun = carregar_municipios(arq)
-                uf_sel = st.selectbox("State", sorted(mun["uf"].unique()))
-                sub = mun[mun["uf"] == uf_sel]
-                mun_sel = st.selectbox("Municipality", sorted(sub["municipio"].unique()))
-                linha = sub[sub["municipio"] == mun_sel].iloc[0]
-                saude_kw.update(classe_saude=linha["classe_saude"], n_amostras_municipio=int(linha["n_amostras"]))
-                st.caption(f"Class: {SAUDE_EN.get(linha['classe_saude'], linha['classe_saude'])} · {int(linha['n_amostras'])} samples")
-            except ValueError as erro:
-                st.error(str(erro))
-        else:
-            saude_kw["classe_saude"] = st.selectbox("Predominant class in the municipality", CLASSES_SAUDE, index=2, format_func=lambda k: SAUDE_EN.get(k, k))
-            saude_kw["n_amostras_municipio"] = st.number_input("Number of samples in the municipality", 0, 100_000, 10)
-        st.caption("The municipal class is the mode of the samples; with few samples, uncertainty increases.")
-    elif fonte_saude == "laudo":
-        usar_funcoes = st.checkbox("I have the F1, F2 and F3 scores (0–1)", value=True)
-        if usar_funcoes:
-            saude_kw["f1_ciclar"] = st.slider("F1 – nutrient cycling", 0.0, 1.0, 0.6, 0.01)
-            saude_kw["f2_armazenar"] = st.slider("F2 – nutrient storage", 0.0, 1.0, 0.5, 0.01)
-            saude_kw["f3_suprir"] = st.slider("F3 – nutrient supply", 0.0, 1.0, 0.6, 0.01)
-            saude_kw["iqs_fertbio"] = st.slider("IQS FertBio (soil quality index)", 0.0, 1.0, 0.6, 0.01)
-        else:
-            saude_kw["classe_saude"] = st.selectbox("Soil condition in the report", CLASSES_SAUDE, index=2, format_func=lambda k: SAUDE_EN.get(k, k))
+    with st.expander("Soil health (Embrapa)", expanded=False):
+        st.caption("Soil Health BR platform / BioAS: saudedosolo.embrapa.gov.br/plataforma-publica")
+        fonte_saude = st.radio("Source", ["nenhuma", "municipio", "laudo"],
+                               format_func={"nenhuma": "Do not use", "municipio": "Municipality class",
+                                            "laudo": "BioAS report of the field"}.get)
+        saude_kw = {"fonte": fonte_saude}
+        if fonte_saude == "municipio":
+            arq = st.file_uploader("Municipality CSV (uf, municipio, classe_saude, n_amostras)", type="csv")
+            if arq is not None:
+                try:
+                    mun = carregar_municipios(arq)
+                    uf_sel = st.selectbox("State", sorted(mun["uf"].unique()))
+                    sub = mun[mun["uf"] == uf_sel]
+                    mun_sel = st.selectbox("Municipality", sorted(sub["municipio"].unique()))
+                    linha = sub[sub["municipio"] == mun_sel].iloc[0]
+                    saude_kw.update(classe_saude=linha["classe_saude"], n_amostras_municipio=int(linha["n_amostras"]))
+                    st.caption(f"Class: {SAUDE_EN.get(linha['classe_saude'], linha['classe_saude'])} · {int(linha['n_amostras'])} samples")
+                except ValueError as erro:
+                    st.error(str(erro))
+            else:
+                saude_kw["classe_saude"] = st.selectbox("Predominant class in the municipality", CLASSES_SAUDE, index=2, format_func=lambda k: SAUDE_EN.get(k, k))
+                saude_kw["n_amostras_municipio"] = st.number_input("Number of samples in the municipality", 0, 100_000, 10)
+            st.caption("The municipal class is the mode of the samples; with few samples, uncertainty increases.")
+        elif fonte_saude == "laudo":
+            usar_funcoes = st.checkbox("I have the F1, F2 and F3 scores (0–1)", value=True)
+            if usar_funcoes:
+                saude_kw["f1_ciclar"] = st.slider("F1 – nutrient cycling", 0.0, 1.0, 0.6, 0.01)
+                saude_kw["f2_armazenar"] = st.slider("F2 – nutrient storage", 0.0, 1.0, 0.5, 0.01)
+                saude_kw["f3_suprir"] = st.slider("F3 – nutrient supply", 0.0, 1.0, 0.6, 0.01)
+                saude_kw["iqs_fertbio"] = st.slider("IQS FertBio (soil quality index)", 0.0, 1.0, 0.6, 0.01)
+            else:
+                saude_kw["classe_saude"] = st.selectbox("Soil condition in the report", CLASSES_SAUDE, index=2, format_func=lambda k: SAUDE_EN.get(k, k))
 
-    st.header("Biochar")
-    preset_nome = st.selectbox("Reference biochar (literature)", ["personalizado"] + list(PRESETS_BIOCARVAO),
+    with st.expander("Biochar", expanded=False):
+        preset_nome = st.selectbox("Reference biochar (literature)", ["personalizado"] + list(PRESETS_BIOCARVAO),
                                format_func=lambda k: PRESET_EN.get(k, k),
-                               help="Fills C, H/C, O/C and type with values reported in the papers.")
-    pr_bc = PRESETS_BIOCARVAO.get(preset_nome, {"c_org_frac": 0.70, "h_c_org": 0.40, "o_c_org": 0.15,
-                                                "tipo": "estrutural", "nota": ""})
-    if pr_bc.get("nota"):
-        st.caption(PRESET_NOTE_EN.get(preset_nome, pr_bc["nota"]))
-    tipo = st.selectbox("Type", ["estrutural", "nutriente"], index=["estrutural", "nutriente"].index(pr_bc["tipo"]), format_func=lambda k: TIPO_EN.get(k, k),
-                        key=f"tipo_{preset_nome}",
-                        help="Structural: wood, straw, husk. Nutrient-rich: manure, sludge — larger response in poor soils.")
-    dose = st.number_input("Dose (t/ha, dry basis)", 0.1, 50.0, 2.0, step=0.5,
-                           help="The field trials used for calibration applied 15–30 t/ha.")
-    preco_bc = st.number_input("Supplier price (R$/t)", 0.0, 10_000.0, 1200.0, step=50.0)
-    frete = st.number_input("Freight (R$/t)", 0.0, 2_000.0, 150.0, step=10.0)
-    aplic = st.number_input("Application cost (R$/ha)", 0.0, 2_000.0, 120.0, step=10.0)
-    c_org = st.slider("Organic carbon (fraction)", 0.05, 0.95, float(pr_bc["c_org_frac"]), 0.01, key=f"corg_{preset_nome}")
-    hc = st.slider("H/Corg (molar)", 0.05, 2.0, float(pr_bc["h_c_org"]), 0.01, key=f"hc_{preset_nome}")
-    oc = st.slider("O/Corg (molar)", 0.0, 3.5, float(pr_bc["o_c_org"]), 0.01, key=f"oc_{preset_nome}")
-    e_acv = st.number_input("Life-cycle emissions (tCO₂e/t biochar)", 0.0, 2.0, 0.25, step=0.05)
-    s_cal = st.number_input("Lime savings (R$/ha/yr)", 0.0, 2_000.0, 80.0, step=10.0)
-    s_fert = st.number_input("Fertiliser savings (R$/ha/yr)", 0.0, 2_000.0, 60.0, step=10.0)
+                                   help="Fills C, H/C, O/C and type with values reported in the papers.")
+        pr_bc = PRESETS_BIOCARVAO.get(preset_nome, {"c_org_frac": 0.70, "h_c_org": 0.40, "o_c_org": 0.15,
+                                                    "tipo": "estrutural", "nota": ""})
+        if pr_bc.get("nota"):
+            st.caption(PRESET_NOTE_EN.get(preset_nome, pr_bc["nota"]))
+        tipo = st.selectbox("Type", ["estrutural", "nutriente"], index=["estrutural", "nutriente"].index(pr_bc["tipo"]), format_func=lambda k: TIPO_EN.get(k, k),
+                            key=f"tipo_{preset_nome}",
+                            help="Structural: wood, straw, husk. Nutrient-rich: manure, sludge — larger response in poor soils.")
+        dose = st.number_input("Dose (t/ha, dry basis)", 0.1, 50.0, 2.0, step=0.5,
+                               help="The field trials used for calibration applied 15–30 t/ha.")
+        preco_bc = st.number_input("Supplier price (R$/t)", 0.0, 10_000.0, 1200.0, step=50.0)
+        frete = st.number_input("Freight (R$/t)", 0.0, 2_000.0, 150.0, step=10.0)
+        aplic = st.number_input("Application cost (R$/ha)", 0.0, 2_000.0, 120.0, step=10.0)
+        c_org = st.slider("Organic carbon (fraction)", 0.05, 0.95, float(pr_bc["c_org_frac"]), 0.01, key=f"corg_{preset_nome}")
+        hc = st.slider("H/Corg (molar)", 0.05, 2.0, float(pr_bc["h_c_org"]), 0.01, key=f"hc_{preset_nome}")
+        oc = st.slider("O/Corg (molar)", 0.0, 3.5, float(pr_bc["o_c_org"]), 0.01, key=f"oc_{preset_nome}")
+        e_acv = st.number_input("Life-cycle emissions (tCO₂e/t biochar)", 0.0, 2.0, 0.25, step=0.05)
+        s_cal = st.number_input("Lime savings (R$/ha/yr)", 0.0, 2_000.0, 80.0, step=10.0)
+        s_fert = st.number_input("Fertiliser savings (R$/ha/yr)", 0.0, 2_000.0, 60.0, step=10.0)
 
-    st.header("Yield response")
-    adub = st.radio("Fertilisation management of the field", ["completa", "sem_adubacao"],
-                    format_func={"completa": "Cropland with NPK fertilisation", "sem_adubacao": "No fertilisation / degraded pasture"}.get,
-                    help="Calibrated with Chagas et al. (2024) and Latawiec et al. (2019): with NPK, the biochar gain is much smaller.")
-    with st.expander("Dose response (calibration)"):
-        dose_ref = st.number_input("Reference dose of the trials (t/ha)", 1.0, 50.0, 15.0, step=1.0)
-        dose_meia = st.number_input("Half-saturation dose (t/ha) — assumption", 0.5, 50.0, 5.0, step=0.5)
-        st.caption(f"Dose factor at {dose:g} t/ha: {fator_dose(dose, dose_ref, dose_meia):.2f} · "
+    with st.expander("Yield response", expanded=False):
+        adub = st.radio("Fertilisation management of the field", ["completa", "sem_adubacao"],
+                        format_func={"completa": "Cropland with NPK fertilisation", "sem_adubacao": "No fertilisation / degraded pasture"}.get,
+                        help="Calibrated with Chagas et al. (2024) and Latawiec et al. (2019): with NPK, the biochar gain is much smaller.")
+        with st.popover("Dose response (calibration)"):
+            dose_ref = st.number_input("Reference dose of the trials (t/ha)", 1.0, 50.0, 15.0, step=1.0)
+            dose_meia = st.number_input("Half-saturation dose (t/ha) — assumption", 0.5, 50.0, 5.0, step=0.5)
+            st.caption(f"Dose factor at {dose:g} t/ha: {fator_dose(dose, dose_ref, dose_meia):.2f} · "
                    f"fertilisation factor: {fator_adubacao(adub, tipo):.1f}")
-    solo_tmp = ParametrosSolo(ph_agua=ph, v_pct=v)
-    sugerida = (sugerir_resposta_media(solo_tmp, ParametrosBiocarvao(tipo=tipo)) * fator_dose(dose, dose_ref, dose_meia)
-                * fator_adubacao(adub, tipo))
-    usar_sugerida = st.checkbox(f"Use the soil-based suggested mean ({sugerida:.1%})", value=True)
-    r_media = None if usar_sugerida else st.slider("Mean response (fraction)", -0.2, 0.8, 0.10, 0.01)
-    r_desvio = st.slider("Between-field uncertainty (SD)", 0.0, 0.4, 0.10, 0.01)
-    r_ruido = st.slider("Year-to-year variation", 0.0, 0.3, 0.05, 0.01)
-    r_decai = st.slider("Annual decay of the effect", 0.0, 0.5, 0.10, 0.01,
-                        help="Chagas et al. (2024): without NPK, the gain fell from the 4th season and returned to control by the 7th.")
-    ensaios_txt = st.text_input("Observed trials (fractions separated by commas)", "",
-                                help="E.g. 0.05, 0.08, 0.03 — updates the prior by Bayesian inference.")
+        solo_tmp = ParametrosSolo(ph_agua=ph, v_pct=v)
+        sugerida = (sugerir_resposta_media(solo_tmp, ParametrosBiocarvao(tipo=tipo)) * fator_dose(dose, dose_ref, dose_meia)
+                    * fator_adubacao(adub, tipo))
+        usar_sugerida = st.checkbox(f"Use the soil-based suggested mean ({sugerida:.1%})", value=True)
+        r_media = None if usar_sugerida else st.slider("Mean response (fraction)", -0.2, 0.8, 0.10, 0.01)
+        r_desvio = st.slider("Between-field uncertainty (SD)", 0.0, 0.4, 0.10, 0.01)
+        r_ruido = st.slider("Year-to-year variation", 0.0, 0.3, 0.05, 0.01)
+        r_decai = st.slider("Annual decay of the effect", 0.0, 0.5, 0.10, 0.01,
+                            help="Chagas et al. (2024): without NPK, the gain fell from the 4th season and returned to control by the 7th.")
+        ensaios_txt = st.text_input("Observed trials (fractions separated by commas)", "",
+                                    help="E.g. 0.05, 0.08, 0.03 — updates the prior by Bayesian inference.")
 
-    st.header("Carbon")
-    padrao = st.selectbox("Certification standard", list(PADROES), format_func=lambda k: PADRAO_EN.get(k, k), help="Limits from Lin et al. (2025), Table 2.")
-    st.caption(PADRAO_NOTE_EN.get(padrao, PADROES[padrao]["nota"]))
-    hc_max_p, oc_max_p = 0.7, 0.4
-    if padrao == "personalizado":
-        hc_max_p = st.number_input("Maximum H/Corg", 0.1, 2.0, 0.7, step=0.01)
-        oc_max_p = st.number_input("Maximum O/Corg", 0.05, 3.5, 0.4, step=0.01)
-    opcoes_ets = ["custom range"] + [f"{e['ets']} {PAIS_EN.get(e['pais'], e['pais'])}: {e['preco']} {e['moeda']}/t" for e in PRECOS_VIAVEIS_ETS]
-    cen_ets = st.selectbox("Price scenario (Table 3 of the GCB paper)", opcoes_ets)
-    if cen_ets == "custom range":
-        pc_min, pc_max = st.slider("Credit price (US$/tCO₂e)", 0, 500, (100, 200), 5)
-    else:
-        e_sel = PRECOS_VIAVEIS_ETS[opcoes_ets.index(cen_ets) - 1]
-        usd_eur = st.number_input("US$ per €", 0.5, 2.0, 1.10, step=0.01, help="Adjust to the current exchange rate.") \
-            if e_sel["moeda"] == "EUR" else 1.0
-        p_usd = e_sel["preco"] * usd_eur
-        var = st.slider("Variation around the feasible price", 0.0, 0.5, 0.2, 0.05)
-        pc_min, pc_max = round(p_usd * (1 - var)), round(p_usd * (1 + var))
-        st.caption(f"Simulated range: US$ {pc_min}–{pc_max}/tCO₂e")
-    cambio = st.number_input("Exchange rate (R$/US$)", 1.0, 15.0, 5.40, step=0.05)
-    taxas = st.slider("Certification and platform fees", 0.0, 0.6, 0.25, 0.01)
-    p_emissao = st.slider("Probability that the credit is issued", 0.0, 1.0, 0.85, 0.05)
-    ano_c = st.number_input("Year carbon revenue is received", 0, 15, 1)
-    with st.expander("Permanence factor (check the methodology)"):
-        a_perm = st.number_input("Intercept a  (F = a − b·H/Corg)", 0.0, 2.0, 1.13, step=0.01)
-        b_perm = st.number_input("Slope b", 0.0, 2.0, 0.46, step=0.01)
-        aj_temp = st.number_input("Adjustment per °C above 15 °C", -0.05, 0.05, 0.0, step=0.005, format="%.3f")
+    with st.expander("Carbon", expanded=False):
+        padrao = st.selectbox("Certification standard", list(PADROES), format_func=lambda k: PADRAO_EN.get(k, k), help="Limits from Lin et al. (2025), Table 2.")
+        st.caption(PADRAO_NOTE_EN.get(padrao, PADROES[padrao]["nota"]))
+        hc_max_p, oc_max_p = 0.7, 0.4
+        if padrao == "personalizado":
+            hc_max_p = st.number_input("Maximum H/Corg", 0.1, 2.0, 0.7, step=0.01)
+            oc_max_p = st.number_input("Maximum O/Corg", 0.05, 3.5, 0.4, step=0.01)
+        opcoes_ets = ["custom range"] + [f"{e['ets']} {PAIS_EN.get(e['pais'], e['pais'])}: {e['preco']} {e['moeda']}/t" for e in PRECOS_VIAVEIS_ETS]
+        cen_ets = st.selectbox("Price scenario (Table 3 of the GCB paper)", opcoes_ets)
+        if cen_ets == "custom range":
+            pc_min, pc_max = st.slider("Credit price (US$/tCO₂e)", 0, 500, (100, 200), 5)
+        else:
+            e_sel = PRECOS_VIAVEIS_ETS[opcoes_ets.index(cen_ets) - 1]
+            usd_eur = st.number_input("US$ per €", 0.5, 2.0, 1.10, step=0.01, help="Adjust to the current exchange rate.") \
+                if e_sel["moeda"] == "EUR" else 1.0
+            p_usd = e_sel["preco"] * usd_eur
+            var = st.slider("Variation around the feasible price", 0.0, 0.5, 0.2, 0.05)
+            pc_min, pc_max = round(p_usd * (1 - var)), round(p_usd * (1 + var))
+            st.caption(f"Simulated range: US$ {pc_min}–{pc_max}/tCO₂e")
+        cambio = st.number_input("Exchange rate (R$/US$)", 1.0, 15.0, 5.40, step=0.05)
+        taxas = st.slider("Certification and platform fees", 0.0, 0.6, 0.25, 0.01)
+        p_emissao = st.slider("Probability that the credit is issued", 0.0, 1.0, 0.85, 0.05)
+        ano_c = st.number_input("Year carbon revenue is received", 0, 15, 1)
+        with st.popover("Permanence factor (check the methodology)"):
+            a_perm = st.number_input("Intercept a  (F = a − b·H/Corg)", 0.0, 2.0, 1.13, step=0.01)
+            b_perm = st.number_input("Slope b", 0.0, 2.0, 0.46, step=0.01)
+            aj_temp = st.number_input("Adjustment per °C above 15 °C", -0.05, 0.05, 0.0, step=0.005, format="%.3f")
 
-    st.header("P2P loan (SEP)")
-    frac_fin = st.slider("Financed share", 0.0, 1.0, 1.0, 0.05)
-    taxa = st.slider("Annual effective cost", 0.0, 0.6, 0.18, 0.01)
-    carencia = st.number_input("Grace period (years, interest only)", 0, 5, 1)
-    prazo = st.number_input("Total term (years)", 1, 15, 6)
-    lgd = st.slider("LGD (loss given default)", 0.0, 1.0, 0.45, 0.05)
-    tarifa = st.slider("Platform fee", 0.0, 0.1, 0.03, 0.005)
+    with st.expander("P2P loan (SEP)", expanded=False):
+        frac_fin = st.slider("Financed share", 0.0, 1.0, 1.0, 0.05)
+        taxa = st.slider("Annual effective cost", 0.0, 0.6, 0.18, 0.01)
+        carencia = st.number_input("Grace period (years, interest only)", 0, 5, 1)
+        prazo = st.number_input("Total term (years)", 1, 15, 6)
+        lgd = st.slider("LGD (loss given default)", 0.0, 1.0, 0.45, 0.05)
+        tarifa = st.slider("Platform fee", 0.0, 0.1, 0.03, 0.005)
 
-    st.header("Simulation")
-    horizonte = st.number_input("Horizon (years)", 1, 20, 8)
-    desconto = st.slider("Farmer discount rate", 0.0, 0.4, 0.12, 0.01)
-    n_sim = st.select_slider("Number of simulations", [1_000, 5_000, 10_000, 20_000, 50_000], 10_000)
-    regra = st.radio("Decision rule", ["produtividade", "combinada"],
-                     format_func={"produtividade": "Yield gain alone must pay (carbon = bonus)",
-                                  "combinada": "Yield + discounted carbon"}.get)
-    desconto_c = st.slider("Prudence discount on carbon", 0.0, 0.9, 0.30, 0.05,
-                           help="Under the combined rule, carbon revenue is reduced by this factor.") \
-        if regra == "combinada" else 0.30
-    limiar = st.slider("Approval threshold for P(NPV>0)", 0.5, 0.95, 0.70, 0.05)
+    with st.expander("Simulation", expanded=False):
+        horizonte = st.number_input("Horizon (years)", 1, 20, 8)
+        desconto = st.slider("Farmer discount rate", 0.0, 0.4, 0.12, 0.01)
+        n_sim = st.select_slider("Number of simulations", [1_000, 5_000, 10_000, 20_000, 50_000], 10_000)
+        regra = st.radio("Decision rule", ["produtividade", "combinada"],
+                         format_func={"produtividade": "Yield gain alone must pay (carbon = bonus)",
+                                      "combinada": "Yield + discounted carbon"}.get)
+        desconto_c = st.slider("Prudence discount on carbon", 0.0, 0.9, 0.30, 0.05,
+                               help="Under the combined rule, carbon revenue is reduced by this factor.") \
+            if regra == "combinada" else 0.30
+        limiar = st.slider("Approval threshold for P(NPV>0)", 0.5, 0.95, 0.70, 0.05)
 
 
 def parse_ensaios(txt: str) -> list[float]:

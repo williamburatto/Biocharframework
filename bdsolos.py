@@ -25,6 +25,8 @@ import sys
 import unicodedata
 
 import numpy as np
+from pathlib import Path
+
 import pandas as pd
 
 UFS = {"AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB",
@@ -160,8 +162,32 @@ def preprocessar(caminho_csv: str, prof_max_cm: float = 20.0) -> pd.DataFrame:
 
 # --------------------------------------------------------------------------- consultas
 
-def carregar_perfis(caminho: str) -> pd.DataFrame:
-    return pd.read_csv(caminho, dtype={"id_perfil": str})
+# Quando True, carregar_perfis acrescenta os perfis estimados pelo SoilGrids (perfis_soilgrids_complemento.csv)
+# aos municípios com menos de 3 perfis medidos. O app liga/desliga na barra lateral; os scripts do artigo
+# usam o padrão (False), só com perfis medidos.
+USAR_SOILGRIDS = False
+ARQ_SOILGRIDS = "perfis_soilgrids_complemento.csv"
+
+
+def carregar_perfis(caminho: str, soilgrids: bool | None = None) -> pd.DataFrame:
+    perfis = pd.read_csv(caminho, dtype={"id_perfil": str})
+    if "fonte" not in perfis:
+        perfis["fonte"] = "BDsolos"
+    usar = USAR_SOILGRIDS if soilgrids is None else soilgrids
+    comp = Path(caminho).with_name(ARQ_SOILGRIDS)
+    if usar and comp.exists():
+        perfis = pd.concat([perfis, pd.read_csv(comp, dtype={"id_perfil": str})], ignore_index=True)
+    return perfis
+
+
+def contagem_fontes(g: pd.DataFrame) -> tuple[int, int]:
+    """(perfis medidos, perfis estimados) de um grupo de perfis."""
+    est = int((g["fonte"] == "SoilGrids").sum()) if "fonte" in g else 0
+    return len(g) - est, est
+
+
+def rotulo_fonte(n_estimados: int) -> str:
+    return "BDsolos + SoilGrids" if n_estimados else "BDsolos"
 
 
 def distancia_km(lat1, lon1, lat2, lon2):

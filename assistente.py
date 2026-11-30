@@ -44,6 +44,8 @@ TXT = {
         "conf_talhao": "Alta: baseada na análise de solo do seu talhão.",
         "conf_n": "{nivel}: baseada em {n} perfil(is) de solo do município (BDsolos).",
         "conf_dica": " Para mais precisão, informe a análise de solo do seu talhão.",
+        "conf_sg": ("{nivel}: o município tem só {n} perfil(is) medido(s) no BDsolos; o restante vem do mapa "
+                    "global SoilGrids (5 km), ajustado aos dados da Embrapa, com V% estimado pelo pH."),
         "e_solo_corrigido": "O solo já tem pH {ph}: há pouca acidez para o biocarvão corrigir.",
         "e_solo_acido": "O solo é ácido (pH {ph}), condição em que o biocarvão mais aumenta a produtividade.",
         "e_solo_medio": "O solo é moderadamente ácido (pH {ph}): o biocarvão ainda ajuda, mas menos do que em solos mais ácidos.",
@@ -75,6 +77,8 @@ TXT = {
         "conf_talhao": "High: based on your field's soil analysis.",
         "conf_n": "{nivel}: based on {n} soil profile(s) of the municipality (BDsolos).",
         "conf_dica": " For more precision, enter your field's soil analysis.",
+        "conf_sg": ("{nivel}: the municipality has only {n} measured profile(s) in BDsolos; the rest comes from the "
+                    "global SoilGrids map (5 km), adjusted to Embrapa data, with V% estimated from pH."),
         "e_solo_corrigido": "The soil already has pH {ph}: there is little acidity for biochar to correct.",
         "e_solo_acido": "The soil is acid (pH {ph}), where biochar raises yield the most.",
         "e_solo_medio": "The soil is moderately acid (pH {ph}): biochar still helps, but less than in more acid soils.",
@@ -192,9 +196,11 @@ def semaforo(p_com: float, limiar: float = LIMIAR) -> str:
     return "vermelho"
 
 
-def confianca(n_perfis: int, talhao: bool) -> str:
+def confianca(n_perfis: int, talhao: bool, n_estimados: int = 0) -> str:
     if talhao:
         return "alta"
+    if n_estimados:
+        return "baixa"
     if n_perfis >= 10:
         return "alta"
     if n_perfis >= 3:
@@ -252,9 +258,12 @@ def avaliar(c: Cenario, perfis: pd.DataFrame, uf: str, municipio: str, talhao: p
             else:
                 mudaria.append(t["m_carbono_precisa"].format(v=N(lim["carbono_min"]), a1=N(c.carbono.preco_min_usd_t),
                                                              a2=N(c.carbono.preco_max_usd_t)))
-    nivel = confianca(d["n_perfis"], talhao is not None)
+    n_est = int(d.get("n_estimados", 0) or 0)
+    nivel = confianca(d["n_perfis"], talhao is not None, n_est)
     if talhao is not None:
         conf_txt = t["conf_talhao"]
+    elif n_est:
+        conf_txt = t["conf_sg"].format(nivel=t["conf_" + nivel], n=d["n_perfis"]) + t["conf_dica"]
     else:
         conf_txt = t["conf_n"].format(nivel=t["conf_" + nivel], n=d["n_perfis"]) + (t["conf_dica"] if nivel != "alta" else "")
     sem = semaforo(d["prob_vpl_com_carbono"])

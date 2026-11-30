@@ -10,10 +10,10 @@ P2P lending, cooperatives and smart contracts. It implements the framework propo
 ```bash
 pip install -r requirements.txt
 streamlit run app_en.py     # English interface
-streamlit run app.py        # Portuguese interface
+streamlit run app.py        # single entry point, language selector in the sidebar
 ```
 
-On Streamlit Community Cloud, create a second app from the same repository with `app_en.py` as the main file.
+On Streamlit Community Cloud, keep `app.py` as the main file: it shows a Português / English selector in the sidebar. Add `?lang=en` to the app URL to open it directly in English.
 
 ## What the app does
 
@@ -56,9 +56,17 @@ is in-sample fit, not independent validation. Not validated by the papers: input
 
 ## Maintenance
 
-`app_en.py` is generated from `app.py` by `python gerar_app_en.py` (translations in the script and in `i18n_en.py`).
-After changing `app.py`, rerun the generator; it stops with an error if a text or code block no longer matches.
+`app_en.py` is generated from `app_pt.py` by `python gerar_app_en.py` (translations in the script and in `i18n_en.py`).
+After changing `app_pt.py`, rerun the generator; it stops with an error if a text or code block no longer matches.
 
 ## Carbon markets tab
 
 `mercados.py` holds the rules and prices of the SBCE, GX-ETS/J-Credit (Japan), CRCF/Puro and EU ETS (EU) and California; `aba_mercados.py` renders the tab (PT and EN). Update prices in `MERCADOS` before publishing. Use at least 10,000 simulations per municipality: many municipalities lie close to the 0.70 threshold.
+
+## User profiles
+
+The sidebar has a **Profile** selector (Overview, Farmer, Cooperative, Fintech / investor, Researcher, All tabs). Each profile shows only its relevant tabs at the top; the others are grouped under **Technical analyses**. Edit `PERFIS` in `abas.py` to change a profile's tabs. Direct link to a profile: add `?perfil=fintech` (or `produtor`, `cooperativa`, `pesquisador`, `todas`) to the app URL, e.g. `?lang=en&perfil=fintech`.
+
+## SoilGrids gap-filling
+
+Municipalities with fewer than 3 measured BDsolos profiles can be completed with the global **SoilGrids 2.0** map (ISRIC, 5 km; Poggio et al., 2021, CC BY 4.0), adjusted to Embrapa data. The **Fill gaps with SoilGrids** option is in the sidebar (on by default); these municipalities show the source "BDsolos + SoilGrids" and **low** confidence. Estimated profiles: `perfis_soilgrids_complemento.csv` (389 municipalities); calibration: `perfis_soilgrids_calibracao.json`; validation: `perfis_soilgrids_validacao.txt`. To regenerate, put the 9 `*_mean_5000.tif` files in `dados_soilgrids/` and run `python soilgrids.py` (requires `tifffile`; the Streamlit Cloud app does not need the .tif files). The paper scripts use measured profiles only (the default).

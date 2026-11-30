@@ -53,6 +53,8 @@ def extrair_segmentos(src: str) -> list[str]:
 
 # ----------------------------------------------------------------------------- 1. blocos de código
 BLOCOS = [
+    ("from abas import ROTULO_TECNICO, criar_abas\n",
+     "from abas import ROTULO_TECNICO_EN as ROTULO_TECNICO, criar_abas\n"),
     ("from aba_inicio import ROTULO_INICIO, render_inicio\n",
      "from aba_inicio import ROTULO_INICIO_EN as ROTULO_INICIO, render_inicio_en as render_inicio\n"),
     ("from aba_brasil import ROTULO_BRASIL, render_brasil\n",
@@ -318,7 +320,7 @@ TRAD = {
     135: 'f"Ignored: \'{parte}\'"',
     136: '"Running Monte Carlo..."',
     137: '"How to use this app"',
-    138: '"1. **My municipality:** choose a municipality in Paraná (PR) or Santa Catarina (SC) and see, in plain terms, how "\n        "much yield increases, how much carbon stays in the soil and whether the investment pays off.\\n"\n        "2. **PR and SC ranking:** compare all municipalities with Embrapa soil profiles.\\n"\n        "3. **Sidebar:** change crop, dose, biochar type, fertilisation, carbon price and loan terms. "\n        "All tabs update.\\n"\n        "4. The other tabs detail the financial analysis, the fund, the validation against the literature and the base paper."',
+    138: '"1. **My municipality:** choose a municipality in Paraná (PR) or Santa Catarina (SC) and see, in plain terms, how "\n        "much yield increases, how much carbon stays in the soil and whether the investment pays off.\\n"\n        "2. **PR and SC ranking** (under Technical analyses): compare all municipalities with Embrapa soil profiles.\\n"\n        "3. **Sidebar:** change crop, dose, biochar type, fertilisation, carbon price and loan terms. "\n        "All tabs update.\\n"\n        "4. The **Technical analyses** tab groups the ranking, the validation against the literature, the base paper, the sensitivity analysis and the data."',
     139: '"My municipality"',
     140: '"PR and SC ranking"',
     141: '"Two benefits"',
@@ -525,10 +527,10 @@ IGNORAR = set(range(222, 257)) | {6, 7, 8, 27, 74, 75, 102, 107, 152, 161, 162, 
 
 
 def gerar():
-    src = (AQUI / "app.py").read_text(encoding="utf-8")
+    src = (AQUI / "app_pt.py").read_text(encoding="utf-8")
     segs = extrair_segmentos(src)
     if len(segs) != 418:
-        sys.exit(f"app.py mudou ({len(segs)} textos em vez de 418): revise os índices de TRAD antes de gerar.")
+        sys.exit(f"app_pt.py mudou ({len(segs)} textos em vez de 418): revise os índices de TRAD antes de gerar.")
     out = src
     for velho, novo in BLOCOS:
         n = out.count(velho)
