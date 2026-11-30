@@ -1,73 +1,188 @@
 """
-Aba "Mercados de carbono": compara o SBCE com mercados regulados de outros países.
+Aba "Mercados de carbono": em qual mercado o crédito do biocarvão brasileiro pode ser vendido, a partir de que
+preço a operação se viabiliza e até onde cada mercado permite ir (limites e prazos), com base no artigo da
+GCB Bioenergy (Tabela 3, Figuras 1 e 3) e nas regras atualizadas de cada mercado.
 
-O app.py chama render_mercados(...) dentro da aba. Os textos em português e inglês ficam aqui,
-para que o gerador da versão em inglês (gerar_app_en.py) não precise de novos índices.
+O app chama render_mercados(...) dentro da aba. Os textos em português e inglês ficam aqui, para que o gerador
+da versão em inglês (gerar_app_en.py) não precise de novos índices.
 """
 
 from __future__ import annotations
 
 import copy
 
+import numpy as np
 import pandas as pd
 
+import estilo
+from assistente import BIOCARVOES, TXT
 from mercados import MERCADOS, comparar_mercados, tabela_mercados
 from regioes import avaliar_municipios
+from simulador import PADROES, checar_padrao
+from validacao import PRECOS_VIAVEIS_ETS, PRESETS_BIOCARVAO
 
 ROTULO_MERCADOS = "Mercados de carbono"
 ROTULO_MERCADOS_EN = "Carbon markets"
 
+ORDEM = ["CRCF", "SBCE", "GX", "EUETS", "UKETS", "CA"]
+
+DESAFIO_EN = {
+    "Alto custo da biomassa; exige subsídio": "High biomass cost; requires subsidy",
+    "Custo e estratégias de implantação": "Cost and deployment strategies",
+    "Falta de transparência na cadeia de biomassa": "Lack of transparency in the biomass chain",
+    "Barreiras regulatórias e difusão de mercado": "Regulatory barriers and market diffusion",
+    "Custos operacionais e flutuação do preço de energia": "Operating costs and energy price volatility",
+}
+
+# Acesso a partir do Brasil: hoje / futuro (condicionado) / fora. Quando e como.
+ACESSO = {
+    "CRCF": {"status": "hoje",
+             "quando_pt": "Hoje", "quando_en": "Today",
+             "como_pt": "Venda no mercado voluntário certificado (Puro.earth, metodologia de biocarvão do CRCF/Puro), "
+                        "aberto a projetos de qualquer país.",
+             "como_en": "Sale in the certified voluntary market (Puro.earth, CRCF/Puro biochar methodology), open to "
+                        "projects from any country."},
+    "SBCE": {"status": "futuro",
+             "quando_pt": "2027–2030", "quando_en": "2027–2030",
+             "como_pt": "Como CRVE (crédito verificado) usado pelos setores regulados, até o limite do Plano Nacional de "
+                        "Alocação. Depende do credenciamento da metodologia de biocarvão; a agropecuária primária não é "
+                        "setor regulado, mas pode gerar créditos.",
+             "como_en": "As CRVE (verified credit) used by regulated sectors, up to the National Allocation Plan limit. "
+                        "Depends on accreditation of a biochar methodology; primary agriculture is not a regulated "
+                        "sector but can generate credits."},
+    "GX": {"status": "futuro",
+           "quando_pt": "Quando o JCM Brasil–Japão operar", "quando_en": "Once the Brazil–Japan JCM operates",
+           "como_pt": "O J-Credit só emite para projetos no Japão; para o Brasil, o caminho é o mecanismo bilateral "
+                      "JCM (memorando assinado, ainda sem metodologia de biocarvão). Uso limitado a 10% das emissões.",
+           "como_en": "J-Credit only issues for projects in Japan; for Brazil the route is the bilateral JCM "
+                      "(memorandum signed, no biochar methodology yet). Use capped at 10% of emissions."},
+    "EUETS": {"status": "futuro",
+              "quando_pt": "A partir de 2036", "quando_en": "From 2036",
+              "como_pt": "Hoje não aceita biocarvão (a revisão propõe só BioCCS e DACCS). A meta de 2040 da UE prevê até "
+                         "5% de créditos internacionais de alta qualidade (Artigo 6) a partir de 2036.",
+              "como_en": "Does not accept biochar today (the review proposes only BioCCS and DACCS). The EU 2040 target "
+                         "allows up to 5% high-quality international credits (Article 6) from 2036."},
+    "UKETS": {"status": "fora",
+              "quando_pt": "—", "quando_en": "—",
+              "como_pt": "Remoções entram a partir de 2029, mas só de projetos no Reino Unido.",
+              "como_en": "Removals enter from 2029, but only from UK projects."},
+    "CA": {"status": "fora",
+           "quando_pt": "—", "quando_en": "—",
+           "como_pt": "Os protocolos aprovados não incluem biocarvão e os offsets vêm de projetos nos EUA.",
+           "como_en": "Approved protocols do not include biochar and offsets come from US projects."},
+}
+COR_STATUS = {"hoje": estilo.VERDE, "futuro": estilo.AMARELO, "fora": estilo.VERMELHO}
+FUNDO_STATUS = {"hoje": "#E6F2EA", "futuro": "#FBF1DC", "fora": "#F8E3E1"}
+
+# Calendário: (ano, chave, texto pt, texto en)
+CALENDARIO = [
+    ("2026", "CRCF", "Puro/CRCF: venda voluntária já possível", "Puro/CRCF: voluntary sales already possible"),
+    ("2026", "SBCE", "SBCE: fim da fase de regulamentação (dez.)", "SBCE: end of the regulation phase (Dec.)"),
+    ("2027–30", "SBCE", "SBCE: credenciamento de metodologias e primeiros CRVE",
+     "SBCE: methodology accreditation and first CRVEs"),
+    ("a definir", "GX", "JCM Brasil–Japão: metodologia e acordo operacional", "Brazil–Japan JCM: methodology and operating agreement"),
+    ("2029", "UKETS", "UK ETS: remoções no mercado (só projetos no Reino Unido)", "UK ETS: removals in the market (UK projects only)"),
+    ("2031", "SBCE", "SBCE: todos os setores regulados", "SBCE: all regulated sectors covered"),
+    ("2036", "EUETS", "UE: até 5% de créditos internacionais (Artigo 6)", "EU: up to 5% international credits (Article 6)"),
+]
+
 T = {
     "pt": {
-        "titulo": "SBCE comparado com mercados regulados de outros países",
-        "intro": ("Mesmo solo, mesma lavoura e mesmo biocarvão (barra lateral); muda só o preço e a regra do "
-                  "mercado onde o crédito seria vendido. Os municípios usam os perfis reais do BDsolos. "
-                  "Mercados marcados como *acesso hipotético* ainda não aceitam crédito de biocarvão para "
-                  "cumprimento: o resultado mostra o que mudaria se aceitassem."),
-        "regras": "**Regras e preços de cada mercado** (atualize os preços antes de publicar)",
+        "titulo": "Em qual mercado vender o carbono do biocarvão — e até onde",
+        "intro": ("Mesmo solo, lavoura e biocarvão (barra lateral); muda só o mercado onde o crédito é vendido. A "
+                  "análise segue o artigo da GCB Bioenergy (preços da Tabela 3, critérios da Figura 1, calendário do "
+                  "SBCE da Figura 3), com regras e preços atualizados de cada mercado."),
+        "filtros": "**Municípios analisados**",
         "estados": "Estados", "minp": "Mínimo de perfis por município", "limiar": "Limiar de viabilidade P(VPL>0)",
         "nsim": "Simulações por município",
-        "nota_nsim": ("Muitos municípios ficam perto do limiar; use pelo menos 10.000 simulações para que a "
-                      "contagem de viáveis não mude entre rodadas."),
-        "rodar": "Comparar mercados",
-        "res": "**Municípios viáveis por mercado**",
-        "col": {"mercado": "Mercado", "preco": "Preço (US$/tCO₂e)", "viaveis": "Viáveis",
-                "so_prod": "Viáveis só com produtividade", "p_med": "P(VPL>0) mediana", "acesso": "Acesso"},
-        "hip": "hipotético", "real": "atual/prospectivo",
-        "curva": "Curva: municípios viáveis em função do preço do carbono",
-        "curva_cap": ("Cada ponto roda todos os municípios com um preço fixo. Compare com a faixa de preço de "
-                      "cada mercado na tabela acima."),
-        "eixo_x": "Preço do carbono (US$/tCO₂e)", "eixo_y": "Municípios viáveis",
-        "top": "Municípios viáveis no mercado selecionado",
-        "sel": "Mercado para listar os municípios",
+        "nota_nsim": "Use pelo menos 10.000 simulações para que a contagem de viáveis não mude entre rodadas.",
+        "a": "1. Onde o crédito brasileiro pode ser vendido",
+        "legenda": [("hoje", "Pode vender hoje a partir do Brasil"), ("futuro", "Possível no futuro ou condicionado"),
+                    ("fora", "Fora de alcance para projetos no Brasil")],
+        "cartao": {"preco": "Preço", "limite": "Limite", "quando": "Quando", "viaveis": "Municípios viáveis",
+                   "de": "de", "aceita": "Biocarvão"},
+        "b": "2. A partir de que preço a operação se viabiliza",
+        "b_intro": "A linha mostra quantos municípios ficam viáveis em cada preço do carbono; as faixas abaixo, onde "
+                   "está o preço de cada mercado. Onde a faixa de um mercado cruza a parte alta da curva, ele viabiliza "
+                   "o biocarvão.",
+        "eixo_x": "Preço do carbono (US$/tCO₂e)", "eixo_y": "Municípios viáveis", "mercado": "Mercado",
+        "status": "Acesso", "st_nome": {"hoje": "hoje", "futuro": "futuro", "fora": "fora de alcance"},
+        "limiares": "**Preço mínimo do carbono para viabilizar**",
+        "pct": "{p}% dos municípios", "nunca": "não alcança até US$ 250",
+        "dentro": "Mercados nessa faixa: {m}", "nenhum": "nenhum mercado atual",
+        "sem_c": "**Sem carbono:** {n} de {tot} municípios já são viáveis só com o aumento de produção.",
+        "c": "3. Até onde e quando cada mercado se abre",
+        "c_intro": "O teto de cada mercado (limite de uso) e o calendário. Hoje, o caminho é o voluntário certificado; "
+                   "o SBCE e o JCM são os próximos; a UE só a partir de 2036.",
+        "c_col": {"mercado": "Mercado", "status": "Acesso a partir do Brasil", "quando": "Quando", "como": "Como e até onde",
+                  "limite": "Limite de uso"},
+        "d": "4. O biocarvão passa na certificação?",
+        "d_intro": "Critérios dos padrões comparados no artigo (Figura 1; limites de Lin et al., 2025). Puro e CRCF "
+                   "exigem H/Corg < 0,7, alinhado ao EBC.",
+        "d_seu": "O seu (barra lateral)", "t_verde": "Resíduo verde", "t_lenhoso": "Madeira", "t_lodo": "Lodo de esgoto", "padrao": "Padrão", "criterio": "Critérios",
+        "e": "5. Detalhes",
+        "regras": "Regras, preços e fontes de cada mercado (atualize os preços antes de publicar)",
+        "artigo": "Preços viáveis apontados no artigo (Tabela 3)",
+        "art_col": {"pais": "País", "ets": "Mercado", "preco": "Preço viável", "desafio": "Desafio"},
+        "sel": "Mercado para listar os municípios", "top": "Municípios viáveis no mercado selecionado",
         "tab": {"mercado": "Mercado", "tipo": "Tipo", "biocarvao": "Biocarvão aceito?", "limite": "Limite de uso",
                 "preco_usd": "Preço (US$/t)", "fonte_preco": "Fonte do preço", "situacao": "Situação"},
+        "rank_cols": {"uf": "UF", "municipio": "Município", "aumento_pct_ano1": "Aumento ano 1 (%)",
+                      "credito_tco2e_ha": "Crédito (tCO₂e/ha)", "prob_vpl_sem_carbono": "P(VPL>0) sem carbono",
+                      "prob_vpl_com_carbono": "P(VPL>0) com carbono"},
+        "conclusao": ("**Resumo:** hoje, o crédito do biocarvão brasileiro é vendável no **{m}**, que viabiliza **{n} de "
+                      "{tot}** municípios. O **SBCE** é o próximo passo ({ns} viáveis ao preço do artigo, US$ 96–144), "
+                      "assim que a metodologia for credenciada. Para viabilizar metade dos municípios, o carbono precisa "
+                      "valer cerca de **{p50}**."),
         "sem_perfis": "Arquivo perfis_bdsolos_0_20.csv não encontrado.",
     },
     "en": {
-        "titulo": "SBCE compared with compliance markets in other countries",
-        "intro": ("Same soil, crop and biochar (sidebar); only the price and rules of the market where the credit "
-                  "would be sold change. Municipalities use real BDsolos profiles. Markets marked *hypothetical "
-                  "access* do not yet accept biochar credits for compliance: the result shows what would change "
-                  "if they did."),
-        "regras": "**Rules and prices of each market** (update prices before publishing)",
+        "titulo": "Which market to sell biochar carbon in — and how far it can go",
+        "intro": ("Same soil, crop and biochar (sidebar); only the market where the credit is sold changes. The "
+                  "analysis follows the GCB Bioenergy paper (Table 3 prices, Figure 1 criteria, Figure 3 SBCE "
+                  "timeline), with updated rules and prices for each market."),
+        "filtros": "**Municipalities analysed**",
         "estados": "States", "minp": "Minimum profiles per municipality", "limiar": "Viability threshold P(NPV>0)",
         "nsim": "Simulations per municipality",
-        "nota_nsim": ("Many municipalities lie close to the threshold; use at least 10,000 simulations so that the "
-                      "number of viable municipalities does not change between runs."),
-        "rodar": "Compare markets",
-        "res": "**Viable municipalities by market**",
-        "col": {"mercado": "Market", "preco": "Price (US$/tCO₂e)", "viaveis": "Viable",
-                "so_prod": "Viable from yield alone", "p_med": "Median P(NPV>0)", "acesso": "Access"},
-        "hip": "hypothetical", "real": "current/prospective",
-        "curva": "Curve: viable municipalities as a function of the carbon price",
-        "curva_cap": ("Each point runs all municipalities at a fixed price. Compare with each market's price range "
-                      "in the table above."),
-        "eixo_x": "Carbon price (US$/tCO₂e)", "eixo_y": "Viable municipalities",
-        "top": "Viable municipalities in the selected market",
-        "sel": "Market to list municipalities",
+        "nota_nsim": "Use at least 10,000 simulations so the number of viable municipalities does not change between runs.",
+        "a": "1. Where Brazilian credits can be sold",
+        "legenda": [("hoje", "Can sell today from Brazil"), ("futuro", "Possible in the future or conditional"),
+                    ("fora", "Out of reach for projects in Brazil")],
+        "cartao": {"preco": "Price", "limite": "Limit", "quando": "When", "viaveis": "Viable municipalities",
+                   "de": "of", "aceita": "Biochar"},
+        "b": "2. From what price the operation becomes viable",
+        "b_intro": "The line shows how many municipalities are viable at each carbon price; the bars below show where "
+                   "each market's price sits. Where a market's band meets the upper part of the curve, it makes "
+                   "biochar viable.",
+        "eixo_x": "Carbon price (US$/tCO₂e)", "eixo_y": "Viable municipalities", "mercado": "Market",
+        "status": "Access", "st_nome": {"hoje": "today", "futuro": "future", "fora": "out of reach"},
+        "limiares": "**Minimum carbon price to make viable**",
+        "pct": "{p}% of municipalities", "nunca": "not reached up to US$ 250",
+        "dentro": "Markets in this range: {m}", "nenhum": "no current market",
+        "sem_c": "**Without carbon:** {n} of {tot} municipalities are already viable from the yield gain alone.",
+        "c": "3. How far and when each market opens",
+        "c_intro": "Each market's ceiling (use limit) and timeline. Today the route is certified voluntary; the SBCE "
+                   "and JCM come next; the EU only from 2036.",
+        "c_col": {"mercado": "Market", "status": "Access from Brazil", "quando": "When", "como": "How and how far",
+                  "limite": "Use limit"},
+        "d": "4. Does the biochar pass certification?",
+        "d_intro": "Criteria of the standards compared in the paper (Figure 1; limits from Lin et al., 2025). Puro and "
+                   "CRCF require H/Corg < 0.7, in line with EBC.",
+        "d_seu": "Yours (sidebar)", "t_verde": "Green residue", "t_lenhoso": "Wood", "t_lodo": "Sewage sludge", "padrao": "Standard", "criterio": "Criteria",
+        "e": "5. Details",
+        "regras": "Rules, prices and sources of each market (update prices before publishing)",
+        "artigo": "Viable prices reported in the paper (Table 3)",
+        "art_col": {"pais": "Country", "ets": "Market", "preco": "Viable price", "desafio": "Challenge"},
+        "sel": "Market to list municipalities", "top": "Viable municipalities in the selected market",
         "tab": {"mercado": "Market", "tipo": "Type", "biocarvao": "Biochar accepted?", "limite": "Use limit",
                 "preco_usd": "Price (US$/t)", "fonte_preco": "Price source", "situacao": "Status"},
+        "rank_cols": {"uf": "State", "municipio": "Municipality", "aumento_pct_ano1": "Year-1 increase (%)",
+                      "credito_tco2e_ha": "Credit (tCO₂e/ha)", "prob_vpl_sem_carbono": "P(NPV>0) without carbon",
+                      "prob_vpl_com_carbono": "P(NPV>0) with carbon"},
+        "conclusao": ("**Summary:** today, Brazilian biochar credits can be sold in the **{m}**, which makes **{n} of "
+                      "{tot}** municipalities viable. The **SBCE** is the next step ({ns} viable at the paper's price, "
+                      "US$ 96–144) once the methodology is accredited. To make half of the municipalities viable, carbon "
+                      "must be worth about **{p50}**."),
         "sem_perfis": "File perfis_bdsolos_0_20.csv not found.",
     },
 }
@@ -83,22 +198,115 @@ def _curva(cenario, perfis, ufs, min_perfis, n, limiar, precos):
     return pd.DataFrame(linhas)
 
 
+def preco_para(cv: pd.DataFrame, alvo: float) -> float | None:
+    """Menor preço (interpolado) em que o número de viáveis atinge `alvo`."""
+    cv = cv.sort_values("preco")
+    x, y = cv.preco.to_numpy(float), cv.viaveis.to_numpy(float)
+    if y.max() < alvo:
+        return None
+    i = int(np.argmax(y >= alvo))
+    if i == 0:
+        return float(x[0])
+    x0, x1, y0, y1 = x[i - 1], x[i], y[i - 1], y[i]
+    return float(x0 + (alvo - y0) * (x1 - x0) / (y1 - y0)) if y1 > y0 else float(x1)
+
+
+def _cartao(k: str, res_k: dict, tot: int, t: dict, lang: str) -> str:
+    m, a = MERCADOS[k], ACESSO[k]
+    cor, fundo = COR_STATUS[a["status"]], FUNDO_STATUS[a["status"]]
+    nome = m["nome_pt" if lang == "pt" else "nome_en"]
+    ct = t["cartao"]
+    n = int(res_k.get("viaveis", 0))
+    barra = f'<div class="bc-barra"><div style="width:{100 * n / max(tot, 1):.0f}%;background:{cor}"></div></div>'
+    return (f'<div class="bc-card" style="border-top:6px solid {cor};background:{fundo}">'
+            f'<div style="font-weight:700;color:{estilo.VERDE_ESCURO};font-size:.98rem;min-height:2.6em">{nome}</div>'
+            f'<div style="font-size:.84rem;color:#374151;margin:6px 0">'
+            f'<b>{ct["quando"]}:</b> {a["quando_" + lang]}<br/>'
+            f'<b>{ct["preco"]}:</b> US$ {m["preco_min"]:.0f}–{m["preco_max"]:.0f}/t<br/>'
+            f'<b>{ct["aceita"]}:</b> {m["biocarvao_" + lang]}<br/>'
+            f'<b>{ct["limite"]}:</b> {m["limite_" + lang]}</div>'
+            f'<div style="font-size:.84rem;margin-top:8px"><b>{ct["viaveis"]}:</b> {n} {ct["de"]} {tot}</div>{barra}'
+            f'<div style="font-size:.8rem;color:#4B5563;margin-top:8px">{a["como_" + lang]}</div></div>')
+
+
+def _calendario(lang: str) -> str:
+    itens = ""
+    for ano, k, tp, te in CALENDARIO:
+        cor = COR_STATUS[ACESSO[k]["status"]]
+        itens += (f'<div style="flex:1;min-width:130px;position:relative;padding-top:22px">'
+                  f'<div style="position:absolute;top:4px;left:0;width:14px;height:14px;border-radius:50%;'
+                  f'background:{cor};border:3px solid #fff;box-shadow:0 0 0 1px {cor}"></div>'
+                  f'<div style="font-weight:700;color:{estilo.VERDE_ESCURO}">{ano}</div>'
+                  f'<div style="font-size:.82rem;color:#374151;padding-right:10px">{tp if lang == "pt" else te}</div></div>')
+    return (f'<div class="bc-card" style="height:auto"><div style="position:relative">'
+            f'<div style="position:absolute;top:10px;left:0;right:0;height:3px;background:#DCE5DC"></div>'
+            f'<div style="display:flex;gap:6px;flex-wrap:wrap;position:relative">{itens}</div></div></div>')
+
+
+def _grafico_precos(st, cv: pd.DataFrame, t: dict, lang: str, tot: int):
+    nome = "nome_pt" if lang == "pt" else "nome_en"
+    bandas = pd.DataFrame([{
+        t["mercado"]: MERCADOS[k][nome].split(" (")[0].split(" — ")[0], "ini": MERCADOS[k]["preco_min"],
+        "fim": MERCADOS[k]["preco_max"], t["status"]: t["st_nome"][ACESSO[k]["status"]]} for k in ORDEM])
+    curva = cv.rename(columns={"preco": t["eixo_x"], "viaveis": t["eixo_y"]})
+    try:
+        import altair as alt
+        dom = [t["st_nome"][s] for s in ("hoje", "futuro", "fora")]
+        cores = alt.Scale(domain=dom, range=[estilo.VERDE, estilo.AMARELO, estilo.VERMELHO])
+        x = alt.X(f"{t['eixo_x']}:Q", scale=alt.Scale(domain=[0, 250]), title=t["eixo_x"])
+        sup = alt.Chart(curva).mark_area(line={"color": estilo.VERDE}, color=estilo.VERDE, opacity=0.25,
+                                         point={"color": estilo.VERDE}).encode(
+            x=x, y=alt.Y(f"{t['eixo_y']}:Q", title=t["eixo_y"], scale=alt.Scale(domain=[0, max(tot, 1)])),
+            tooltip=[t["eixo_x"], t["eixo_y"]]).properties(height=280)
+        regua = alt.Chart(pd.DataFrame({"y": [tot / 2]})).mark_rule(strokeDash=[4, 4], color="#6B7280").encode(y="y:Q")
+        inf = alt.Chart(bandas).mark_bar(height=16, cornerRadius=4).encode(
+            x=alt.X("ini:Q", scale=alt.Scale(domain=[0, 250]), title=t["eixo_x"]), x2="fim:Q",
+            y=alt.Y(f"{t['mercado']}:N", sort=None, title=None),
+            color=alt.Color(f"{t['status']}:N", scale=cores, legend=alt.Legend(orient="bottom")),
+            tooltip=[t["mercado"], "ini", "fim", t["status"]]).properties(height=190)
+        st.altair_chart(alt.vconcat(sup + regua, inf).resolve_scale(x="shared"), width="stretch")
+    except Exception:
+        st.area_chart(curva.set_index(t["eixo_x"]), color=estilo.VERDE)
+        st.dataframe(bandas, hide_index=True, width="stretch")
+
+
+def _elegibilidade(cenario, t: dict, tx: dict) -> pd.DataFrame:
+    curto = {"verde": t["t_verde"], "lenhoso": t["t_lenhoso"], "lodo": t["t_lodo"]}
+    tipos = {curto.get(k, tx[k]): PRESETS_BIOCARVAO[v] for k, v in BIOCARVOES.items()}
+    bc = cenario.biocarvao
+    tipos[t["d_seu"]] = {"c_org_frac": bc.c_org_frac, "h_c_org": bc.h_c_org, "o_c_org": bc.o_c_org}
+    linhas = []
+    for p, lim in PADROES.items():
+        if p == "personalizado":
+            continue
+        linha = {t["padrao"]: p, t["criterio"]: lim["nota"]}
+        for nome_t, pr in tipos.items():
+            ok, motivos = checar_padrao(pr["c_org_frac"], pr["h_c_org"], pr["o_c_org"], p)
+            linha[nome_t] = "✅" if ok else "❌ " + "; ".join(motivos)
+        linhas.append(linha)
+    return pd.DataFrame(linhas)
+
+
 def render_mercados(st, cenario, perfis, lang: str = "pt"):
-    t = T[lang]
+    t, tx = T[lang], TXT[lang]
     nome = "nome_en" if lang == "en" else "nome_pt"
     st.subheader(t["titulo"])
     st.markdown(t["intro"])
-    st.markdown(t["regras"])
-    st.dataframe(tabela_mercados(lang).rename(columns=t["tab"]), hide_index=True, width="stretch")
     if perfis is None:
         st.warning(t["sem_perfis"])
         return
-    c1, c2, c3, c4 = st.columns(4)
-    ufs = tuple(c1.multiselect(t["estados"], ["PR", "SC"], default=["PR", "SC"], key="mk_0"))
-    minp = c2.slider(t["minp"], 1, 20, 3, key="mk_1")
-    limiar = c3.slider(t["limiar"], 0.5, 0.95, 0.70, 0.05, key="mk_2")
-    nsim = c4.select_slider(t["nsim"], [2000, 5000, 10000, 20000], 10000, key="mk_3")
-    st.caption(t["nota_nsim"])
+
+    with st.container(border=True):
+        st.markdown(t["filtros"])
+        c1, c2, c3, c4 = st.columns(4)
+        ufs = tuple(c1.multiselect(t["estados"], sorted(perfis.uf.dropna().unique()), default=["PR", "SC"],
+                                   key="mk_0"))
+        minp = c2.slider(t["minp"], 1, 20, 3, key="mk_1")
+        limiar = c3.slider(t["limiar"], 0.5, 0.95, 0.70, 0.05, key="mk_2")
+        nsim = c4.select_slider(t["nsim"], [2000, 5000, 10000, 20000], 10000, key="mk_3")
+        st.caption(t["nota_nsim"])
+    if not ufs:
+        return
 
     @st.cache_data(show_spinner="...")
     def _comparar(_cen, cen_dict, ufs, minp, nsim, limiar):
@@ -106,38 +314,87 @@ def render_mercados(st, cenario, perfis, lang: str = "pt"):
 
     @st.cache_data(show_spinner="...")
     def _curva_c(_cen, cen_dict, ufs, minp, nsim, limiar):
-        return _curva(_cen, perfis, ufs, minp, nsim, limiar, list(range(0, 251, 20)))
+        return _curva(_cen, perfis, ufs, minp, nsim, limiar, list(range(0, 251, 10)))
 
     resumo, rankings = _comparar(cenario, cenario.to_dict(), ufs, minp, nsim, limiar)
-    col = t["col"]
-    tab = pd.DataFrame({
-        col["mercado"]: [MERCADOS[k][nome] for k in resumo.chave],
-        col["preco"]: [f"{a:.0f}–{b:.0f}" for a, b in zip(resumo.preco_min, resumo.preco_max)],
-        col["viaveis"]: resumo.viaveis,
-        col["so_prod"]: resumo.viaveis_so_produtividade,
-        col["p_med"]: resumo.p_mediana.round(2),
-        col["acesso"]: [t["hip"] if h else t["real"] for h in resumo.hipotetico],
+    tot = int(resumo.n_municipios.iloc[0]) if len(resumo) else 0
+    por = {r.chave: r._asdict() for r in resumo.itertuples(index=False)}
+    cv = _curva_c(cenario, cenario.to_dict(), ufs, minp, min(nsim, 5000), limiar)
+
+    # 1. cartões
+    st.markdown(f"### {t['a']}")
+    st.markdown(estilo.legenda([(COR_STATUS[s], r) for s, r in t["legenda"]]), unsafe_allow_html=True)
+    for linha in (ORDEM[:3], ORDEM[3:]):
+        for col, k in zip(st.columns(3), linha):
+            col.markdown(_cartao(k, por.get(k, {}), tot, t, lang), unsafe_allow_html=True)
+        st.write("")
+    n_sem = int(por.get("NENHUM", {}).get("viaveis", 0))
+    st.markdown(t["sem_c"].format(n=n_sem, tot=tot))
+
+    # 2. preço necessário
+    st.markdown(f"### {t['b']}")
+    st.caption(t["b_intro"])
+    _grafico_precos(st, cv, t, lang, tot)
+    st.markdown(t["limiares"])
+    precos_alvo = {}
+    for col, pct in zip(st.columns(3), (25, 50, 75)):
+        pr = preco_para(cv, tot * pct / 100) if tot else None
+        precos_alvo[pct] = pr
+        dentro = [MERCADOS[k][nome].split(" (")[0].split(" — ")[0] for k in ORDEM
+                  if pr is not None and MERCADOS[k]["preco_max"] >= pr]
+        col.metric(t["pct"].format(p=pct), f"US$ {pr:.0f}/t" if pr is not None else t["nunca"])
+        col.caption(t["dentro"].format(m=", ".join(dentro) if dentro else t["nenhum"]))
+
+    # 3. até onde e quando
+    st.markdown(f"### {t['c']}")
+    st.caption(t["c_intro"])
+    st.markdown(_calendario(lang), unsafe_allow_html=True)
+    cc = t["c_col"]
+    tab_lim = pd.DataFrame({
+        cc["mercado"]: [MERCADOS[k][nome] for k in ORDEM],
+        cc["status"]: [{"hoje": "🟢", "futuro": "🟡", "fora": "🔴"}[ACESSO[k]["status"]] + " "
+                       + t["st_nome"][ACESSO[k]["status"]] for k in ORDEM],
+        cc["quando"]: [ACESSO[k]["quando_" + lang] for k in ORDEM],
+        cc["limite"]: [MERCADOS[k]["limite_" + lang] for k in ORDEM],
+        cc["como"]: [ACESSO[k]["como_" + lang] for k in ORDEM],
     })
-    st.markdown(t["res"] + f" ({int(resumo.n_municipios.iloc[0])})")
-    try:
-        st.bar_chart(tab, x=col["mercado"], y=col["viaveis"], color=col["acesso"], horizontal=True,
-                     sort=f"-{col['viaveis']}")
-    except Exception:
-        st.bar_chart(tab.set_index(col["mercado"])[[col["viaveis"]]], horizontal=True, color="#2E7D4F")
-    st.dataframe(tab, hide_index=True, width="stretch")
+    cfg = {cc["como"]: st.column_config.TextColumn(cc["como"], width="large")} if hasattr(st, "column_config") else {}
+    st.dataframe(tab_lim, hide_index=True, width="stretch", column_config=cfg)
 
-    st.markdown(f"**{t['curva']}**")
-    cv = _curva_c(cenario, cenario.to_dict(), ufs, minp, nsim, limiar)
-    st.area_chart(cv.rename(columns={"preco": t["eixo_x"], "viaveis": t["eixo_y"]}).set_index(t["eixo_x"]),
-                  color="#2E7D4F")
-    st.caption(t["curva_cap"])
+    # 4. certificação
+    st.markdown(f"### {t['d']}")
+    st.caption(t["d_intro"])
+    st.dataframe(_elegibilidade(cenario, t, tx), hide_index=True, width="stretch")
 
-    k_sel = st.selectbox(t["sel"], list(resumo.chave), format_func=lambda k: MERCADOS[k][nome], key="mk_4")
+    # resumo
+    hoje = [k for k in ORDEM if ACESSO[k]["status"] == "hoje"]
+    if hoje and tot:
+        k0 = max(hoje, key=lambda k: por.get(k, {}).get("viaveis", 0))
+        p50 = precos_alvo.get(50)
+        st.markdown(estilo.cartao_semaforo(
+            "verde", MERCADOS[k0][nome],
+            t["conclusao"].format(m=MERCADOS[k0][nome], n=int(por.get(k0, {}).get("viaveis", 0)), tot=tot,
+                                  ns=int(por.get("SBCE", {}).get("viaveis", 0)),
+                                  p50=f"US$ {p50:.0f}/t" if p50 is not None else t["nunca"]).replace("**", "")),
+            unsafe_allow_html=True)
+
+    # 5. detalhes
+    st.markdown(f"### {t['e']}")
+    with st.expander(t["regras"], expanded=False):
+        st.dataframe(tabela_mercados(lang).rename(columns=t["tab"]), hide_index=True, width="stretch")
+    with st.expander(t["artigo"], expanded=False):
+        ac = t["art_col"]
+        art = pd.DataFrame([{ac["pais"]: x["pais"], ac["ets"]: x["ets"], ac["preco"]: f"{x['preco']} {x['moeda']}/t",
+                             ac["desafio"]: x["desafio"] if lang == "pt" else DESAFIO_EN.get(x["desafio"], x["desafio"])}
+                            for x in PRECOS_VIAVEIS_ETS])
+        st.dataframe(art, hide_index=True, width="stretch")
+    k_sel = st.selectbox(t["sel"], [k for k in ORDEM + ["NENHUM"] if k in rankings],
+                         format_func=lambda k: MERCADOS[k][nome], key="mk_4")
     r = rankings[k_sel]
     v = r[r.prob_vpl_com_carbono >= limiar].sort_values("prob_vpl_com_carbono", ascending=False)
     st.markdown(f"**{t['top']}**: {len(v)}")
-    cols = ["uf", "municipio", "aumento_pct_ano1", "credito_tco2e_ha", "prob_vpl_sem_carbono", "prob_vpl_com_carbono"]
-    st.dataframe(v[cols].round(3), hide_index=True, width="stretch")
+    cols = list(t["rank_cols"])
+    st.dataframe(v[cols].round(3).rename(columns=t["rank_cols"]), hide_index=True, width="stretch")
 
 
 def render_mercados_en(st, cenario, perfis, lang: str = "en"):
