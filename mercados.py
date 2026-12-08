@@ -32,7 +32,7 @@ MERCADOS = {
         "limite_pt": "% máximo de CRVE a definir no Plano Nacional de Alocação",
         "limite_en": "Maximum CRVE share to be set in the National Allocation Plan",
         "preco_min": 96.0, "preco_max": 144.0,
-        "fonte_preco": "Tabela 3 do artigo GCB (US$ 120 ± 20%)",
+        "fonte_preco": "HIPÓTESE DE CENÁRIO (US$ 120 ± 20%): valor modelado (ref. [74] do artigo, preprint), não é preço de mercado; o SBCE ainda não negocia CRVE",
         "hipotetico": False,
         "situacao_pt": "Fase 1 (regulamentação) até dez./2026; consulta pública do PBCE prevista para nov./2026.",
         "situacao_en": "Phase 1 (regulation) until Dec 2026; PBCE public consultation planned for Nov 2026.",

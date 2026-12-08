@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Se usar este software, cite o artigo e o software. / If you use this software, please cite the article and the software."
+title: "BioCrédito Agro: decision-support framework for biochar, carbon-removal certification and rural credit"
+type: software
+authors:
+  - family-names: Buratto
+    given-names: William Gouvea
+    affiliation: "UDESC; SENAI Santa Catarina University Center (UniSENAI)"
+# Acrescente os demais autores do artigo. / Add the other authors of the article.
+repository-code: "https://github.com/williamburatto/biocharframework"
+url: "https://biocharframework-o9znbf6hqgxxejuh87hzfy.streamlit.app"
+version: "2.0.0"
+date-released: "2026-12-07"
+keywords: [biochar, carbon dioxide removal, certification, rural credit, P2P lending, cooperatives, soil fertility]
+# license: escolha a licença e inclua o arquivo LICENSE / choose a license and add the LICENSE file
+preferred-citation:
+  type: article
+  title: "Biochar framework for carbon capture and credit certification across regulatory standards"
+  authors:
+    - family-names: Buratto
+      given-names: William Gouvea
+  journal: "GCB Bioenergy"
+  status: submitted

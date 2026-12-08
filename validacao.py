@@ -216,6 +216,9 @@ FIGURA2_FERRAMENTAS = [  # Figura 2 do artigo GCB Bioenergy -> onde está no app
     {"ramo": "Cadeias de valor", "ferramenta": "Conectar fornecedores e produtores por contratos inteligentes", "no_app": "API: originação, aceite, marcos, pagamento ao fornecedor"},
 ]
 
-SBCE_FIGURA3 = ("Figura 3 do artigo: o SBCE avança por setores até alcançar todos em 2031 (transportes por último), "
-                "com meta de redução de 59% a 67%; instalações que emitem mais de 25 mil tCO2e/ano ficam sujeitas a "
-                "relato e verificação, cerca de 2.188 operadores.")
+SBCE_FIGURA3 = ("SBCE (Lei 15.042/2024, art. 30; Decreto 12.677/2025): instalações acima de 10 mil tCO2e/ano devem "
+                "submeter plano de monitoramento e relatar emissões; acima de 25 mil tCO2e/ano, também conciliar as "
+                "obrigações com CBE ou CRVE (até o percentual do Plano Nacional de Alocação). Fases (art. 50): 1 "
+                "regulamentação (2025–2026); 2 operacionalização do relato (2027); 3 só monitoramento e relato "
+                "(2028–2029). A agropecuária primária não é setor regulado. Datas setoriais e número de operadores "
+                "da Figura 3 do artigo exigem fonte primária antes de serem usados.")

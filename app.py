@@ -20,7 +20,9 @@ from abas import PERFIS, NOMES_PERFIS, DESCRICOES
 # a chamada que existe dentro de app_pt.py / app_en.py.
 _real = getattr(st, "_set_page_config_real", st.set_page_config)
 st._set_page_config_real = _real
-_real(page_title="BioCrédito Agro", page_icon="🌱", layout="wide")
+_icone = next((str(p) for p in (Path(__file__).with_name("logo_biocredito.png"),
+                                Path(__file__).with_name("assets") / "logo_biocredito.png") if p.exists()), "🏭")
+_real(page_title="BioCrédito Agro", page_icon=_icone, layout="wide")
 st.set_page_config = lambda *a, **k: None
 # o título agora faz parte do cabeçalho ilustrado (estilo.cabecalho); neutraliza o st.title das interfaces
 _titulo_real = getattr(st, "_title_real", st.title)

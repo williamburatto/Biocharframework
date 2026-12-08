@@ -91,42 +91,85 @@ TEXTOS = {
            "selos": ["Real Embrapa soil data", "P2P credit", "Carbon markets"]},
 }
 
+def logo_svg(tamanho: int = 46) -> str:
+    """Marca do BioCrédito Agro (desenho próprio). Hexágono = cooperação; o CO2 que sai da chaminé da
+    usina de pirólise é capturado, desce ao solo como biocarvão e vira o cifrão (crédito); ao lado,
+    o armazém e o silo da cooperativa."""
+    return f"""
+<svg role="img" aria-label="BioCrédito Agro" width="{tamanho}" height="{tamanho}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="bcHex"><path d="M32 2 L58 17 V47 L32 62 L6 47 V17 Z"/></clipPath>
+    <linearGradient id="bcLogoCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4FAF5"/><stop offset="1" stop-color="#D5ECDB"/></linearGradient>
+  </defs>
+  <g clip-path="url(#bcHex)">
+    <rect width="64" height="64" fill="url(#bcLogoCeu)"/>
+    <!-- cooperativa: armazém e silo -->
+    <path d="M10 33 V25.5 L16 21 L22 25.5 V33 Z" fill="#1B4D33"/>
+    <rect x="14.3" y="28" width="3.4" height="5" fill="#D5ECDB"/>
+    <rect x="22.5" y="21" width="4.2" height="12" fill="#2E7D4F"/><path d="M22.5 21 Q24.6 17.6 26.7 21 Z" fill="#2E7D4F"/>
+    <!-- usina de pirólise -->
+    <rect x="39" y="23" width="14" height="10" rx="2" fill="#2B2B2B"/>
+    <rect x="48.5" y="16" width="3" height="7" fill="#2B2B2B"/>
+    <path d="M43.5 31.5 q-2 -2.8 0 -5.6 q2 2.8 0 5.6 Z" fill="#F08A24"/>
+    <path d="M50 15.5 C 49.5 13, 45 12.6, 41 13" fill="none" stroke="#9AA5A0" stroke-width="1.4" stroke-dasharray="1.6 1.4" stroke-linecap="round"/>
+    <!-- solo -->
+    <rect y="33" width="64" height="11" fill="#8A5A35"/>
+    <rect y="44" width="64" height="20" fill="#5E3B22"/>
+    <g fill="#1E1E1E"><circle cx="13" cy="38" r="1.2"/><circle cx="51" cy="39" r="1.3"/><circle cx="14" cy="50" r="1"/><circle cx="50" cy="51" r="1.1"/><circle cx="20" cy="44" r="0.8"/><circle cx="45" cy="46" r="0.8"/></g>
+    <!-- CO2 capturado -->
+    <path d="M27 13 H37" stroke="#6B7280" stroke-width="1.1"/>
+    <circle cx="26.3" cy="13" r="2.5" fill="#C0392B"/><circle cx="32" cy="13" r="2.9" fill="#2B2B2B"/><circle cx="37.7" cy="13" r="2.5" fill="#C0392B"/>
+    <!-- carbono desce e vira cifrão no solo -->
+    <path d="M32 16.4 V35" stroke="#2E7D4F" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M38 41 C 38 37, 26 37, 26 42 C 26 47, 38 46, 38 51.5 C 38 57, 26 57, 26 53"
+          fill="none" stroke="#F3C969" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M32 35 V59.5" stroke="#F3C969" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <path d="M32 2 L58 17 V47 L32 62 L6 47 V17 Z" fill="none" stroke="#1B4D33" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>
+"""
+
+
 _ILUSTRACAO = f"""
 <svg viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ilustração" style="width:100%;height:auto;display:block">
   <defs>
     <linearGradient id="bcCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DFF0E3"/><stop offset="1" stop-color="#F7FBF5"/></linearGradient>
   </defs>
   <rect x="0" y="0" width="520" height="200" fill="url(#bcCeu)"/>
-  <circle cx="440" cy="42" r="22" fill="#F3C969"/>
-  <path d="M0 92 C 120 70, 260 78, 520 88 L520 112 L0 112 Z" fill="#A9CF8F"/>
-  <g stroke="#3F7D3A" stroke-width="2.2" stroke-linecap="round" fill="#5FA34F">
-    <path d="M60 110 V84" fill="none"/><ellipse cx="54" cy="88" rx="7" ry="4"/><ellipse cx="66" cy="83" rx="7" ry="4"/><ellipse cx="57" cy="78" rx="6" ry="3.5"/>
-    <path d="M120 110 V80" fill="none"/><ellipse cx="114" cy="85" rx="7" ry="4"/><ellipse cx="126" cy="80" rx="7" ry="4"/><ellipse cx="117" cy="74" rx="6" ry="3.5"/>
-    <path d="M180 110 V82" fill="none"/><ellipse cx="174" cy="87" rx="7" ry="4"/><ellipse cx="186" cy="82" rx="7" ry="4"/><ellipse cx="177" cy="76" rx="6" ry="3.5"/>
-    <path d="M240 110 V79" fill="none"/><ellipse cx="234" cy="84" rx="7" ry="4"/><ellipse cx="246" cy="79" rx="7" ry="4"/><ellipse cx="237" cy="73" rx="6" ry="3.5"/>
-    <path d="M300 110 V83" fill="none"/><ellipse cx="294" cy="88" rx="7" ry="4"/><ellipse cx="306" cy="83" rx="7" ry="4"/><ellipse cx="297" cy="77" rx="6" ry="3.5"/>
-  </g>
+  <path d="M0 98 C 120 88, 260 92, 520 96 L520 112 L0 112 Z" fill="#B9D7A6"/>
   <rect x="0" y="110" width="520" height="34" fill="#8A5A35"/>
   <rect x="0" y="144" width="520" height="56" fill="#6E4527"/>
+  <!-- cooperativa: armazém e silos -->
+  <path d="M28 112 V70 L78 44 L128 70 V112 Z" fill="{VERDE_ESCURO}"/>
+  <rect x="64" y="82" width="28" height="30" fill="#DFF0E3"/>
+  <path d="M64 82 L92 112 M92 82 L64 112" stroke="{VERDE_ESCURO}" stroke-width="2"/>
+  <text x="78" y="68" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">COOP</text>
+  <rect x="134" y="52" width="26" height="60" fill="{VERDE}"/><path d="M134 52 Q147 34 160 52 Z" fill="{VERDE}"/>
+  <rect x="164" y="62" width="22" height="50" fill="{VERDE}"/><path d="M164 62 Q175 47 186 62 Z" fill="{VERDE}"/>
+  <path d="M134 72 H160 M134 92 H160 M164 80 H186 M164 98 H186" stroke="#DFF0E3" stroke-width="2"/>
+  <!-- usina de pirólise -->
+  <rect x="330" y="58" width="84" height="54" rx="10" fill="{CARVAO}"/>
+  <rect x="388" y="18" width="14" height="40" fill="{CARVAO}"/>
+  <circle cx="358" cy="86" r="14" fill="#F08A24"/>
+  <path d="M358 75 q8 9 0 21 q-8 -12 0 -21 Z" fill="#F3C969"/>
+  <rect x="420" y="88" width="40" height="24" rx="4" fill="#4A4A4A"/>
+  <path d="M414 98 H420" stroke="#4A4A4A" stroke-width="6"/>
+  <text x="440" y="104" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">biochar</text>
+  <!-- poluente capturado e levado ao solo -->
+  <g fill="#A7B1AC"><circle cx="396" cy="12" r="10"/><circle cx="380" cy="14" r="8"/><circle cx="366" cy="18" r="6"/></g>
+  <circle cx="262" cy="40" r="22" fill="#FFFFFF" stroke="{VERDE}" stroke-width="2.5"/>
+  <text x="262" y="46" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="{VERDE_ESCURO}">CO₂</text>
+  <path d="M358 20 C 320 22, 300 28, 286 36" fill="none" stroke="#A7B1AC" stroke-width="3" stroke-dasharray="5 4"/>
+  <path d="M262 64 V138" stroke="{VERDE}" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M251 130 L262 145 L273 130" fill="none" stroke="{VERDE}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- solo, biocarvão e cifrão -->
   <g fill="#2B2B2B">
     <circle cx="40" cy="122" r="3"/><circle cx="95" cy="130" r="2.5"/><circle cx="150" cy="120" r="3.2"/><circle cx="205" cy="133" r="2.4"/>
-    <circle cx="262" cy="124" r="3"/><circle cx="318" cy="135" r="2.6"/><circle cx="72" cy="138" r="2.2"/><circle cx="182" cy="139" r="2.6"/>
-    <circle cx="288" cy="140" r="2.2"/><circle cx="125" cy="126" r="2"/><circle cx="235" cy="120" r="2"/>
+    <circle cx="318" cy="135" r="2.6"/><circle cx="72" cy="138" r="2.2"/><circle cx="182" cy="139" r="2.6"/><circle cx="360" cy="124" r="3"/>
+    <circle cx="410" cy="136" r="2.4"/><circle cx="470" cy="122" r="3"/><circle cx="125" cy="126" r="2"/><circle cx="495" cy="140" r="2.2"/>
   </g>
-  <g fill="none" stroke="#C4A27F" stroke-width="1.4" stroke-linecap="round">
-    <path d="M60 112 q-6 14 -2 26"/><path d="M60 112 q6 12 3 22"/><path d="M180 112 q-5 13 -1 24"/><path d="M180 112 q7 10 4 20"/>
-    <path d="M300 112 q-6 14 -2 26"/><path d="M300 112 q6 12 3 22"/>
-  </g>
-  <g>
-    <circle cx="420" cy="104" r="30" fill="#FFFFFF" stroke="{VERDE}" stroke-width="2.5"/>
-    <text x="420" y="110" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="{VERDE_ESCURO}">CO₂</text>
-    <path d="M420 136 V168" stroke="{VERDE}" stroke-width="4" stroke-linecap="round"/>
-    <path d="M410 158 L420 172 L430 158" fill="none" stroke="{VERDE}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <g>
-    <rect x="352" y="20" width="56" height="34" rx="8" fill="#FFFFFF" stroke="{TERRA}" stroke-width="2"/>
-    <text x="380" y="42" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="{TERRA}">R$</text>
-  </g>
+  <circle cx="262" cy="170" r="20" fill="#F3C969" stroke="#C98A12" stroke-width="3"/>
+  <text x="262" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="800" fill="{TERRA}">$</text>
 </svg>
 """
 
@@ -180,13 +223,7 @@ def cabecalho(lang: str = "pt") -> str:
 def marca_lateral(lang: str = "pt") -> str:
     return f"""
 <div style="display:flex;align-items:center;gap:10px;margin:-6px 0 10px 0">
-  <svg width="38" height="38" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="20" cy="20" r="19" fill="{VERDE}"/>
-    <path d="M20 30 V15" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M20 19 C 13 18, 11 12, 12 9 C 17 9, 21 13, 20 19 Z" fill="#CDE8C8"/>
-    <path d="M20 22 C 27 21, 29 15, 28 12 C 23 12, 19 16, 20 22 Z" fill="#FFFFFF"/>
-    <rect x="9" y="29" width="22" height="4" rx="2" fill="{CARVAO}"/>
-  </svg>
+  {logo_svg(46)}
   <div style="font-weight:800;color:{VERDE_ESCURO};font-size:1.1rem">BioCrédito Agro</div>
 </div>
 """

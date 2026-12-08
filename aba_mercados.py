@@ -50,7 +50,7 @@ ACESSO = {
              "como_en": "Sale in the certified voluntary market (Puro.earth, CRCF/Puro biochar methodology), open to "
                         "projects from any country."},
     "SBCE": {"status": "futuro",
-             "quando_pt": "2027–2030", "quando_en": "2027–2030",
+             "quando_pt": "Após credenciamento da metodologia (não antes de 2028)", "quando_en": "After methodology accreditation (not before 2028)",
              "como_pt": "Como CRVE (crédito verificado) usado pelos setores regulados, até o limite do Plano Nacional de "
                         "Alocação. Depende do credenciamento da metodologia de biocarvão; a agropecuária primária não é "
                         "setor regulado, mas pode gerar créditos.",
@@ -91,12 +91,12 @@ CURTO = {"pt": {"CRCF": "Puro/CRCF", "SBCE": "SBCE", "GX": "Japão (GX)", "EUETS
 # Calendário: (ano, chave, texto pt, texto en)
 CALENDARIO = [
     ("2026", "CRCF", "Puro/CRCF: venda voluntária já possível", "Puro/CRCF: voluntary sales already possible"),
-    ("2026", "SBCE", "SBCE: fim da fase de regulamentação (dez.)", "SBCE: end of the regulation phase (Dec.)"),
-    ("2027–30", "SBCE", "SBCE: credenciamento de metodologias e primeiros CRVE",
-     "SBCE: methodology accreditation and first CRVEs"),
+    ("2026", "SBCE", "SBCE: fim da fase 1, regulamentação (art. 50)", "SBCE: end of phase 1, regulation (art. 50)"),
+    ("2027", "SBCE", "SBCE: fase 2, operacionalização do relato", "SBCE: phase 2, reporting set-up"),
+    ("2028–29", "SBCE", "SBCE: fase 3, só monitoramento e relato; CRVE depende de metodologia credenciada",
+     "SBCE: phase 3, monitoring and reporting only; CRVE needs an accredited methodology"),
     ("a definir", "GX", "JCM Brasil–Japão: metodologia e acordo operacional", "Brazil–Japan JCM: methodology and operating agreement"),
     ("2029", "UKETS", "UK ETS: remoções no mercado (só projetos no Reino Unido)", "UK ETS: removals in the market (UK projects only)"),
-    ("2031", "SBCE", "SBCE: todos os setores regulados", "SBCE: all regulated sectors covered"),
     ("2036", "EUETS", "UE: até 5% de créditos internacionais (Artigo 6)", "EU: up to 5% international credits (Article 6)"),
 ]
 
@@ -124,7 +124,7 @@ T = {
         "a": "1. Onde o crédito brasileiro pode ser vendido",
         "legenda": [("hoje", "Pode vender hoje a partir do Brasil"), ("futuro", "Possível no futuro ou condicionado"),
                     ("fora", "Fora de alcance para projetos no Brasil")],
-        "cartao": {"preco": "Preço", "limite": "Limite", "quando": "Quando", "viaveis": "Municípios viáveis",
+        "cartao": {"hipotese": "hipótese de cenário", "preco": "Preço", "limite": "Limite", "quando": "Quando", "viaveis": "Municípios viáveis",
                    "de": "de", "aceita": "Biocarvão"},
         "v": "2. Municípios viáveis em cada cenário",
         "v_intro": ("Quantos municípios ficam viáveis em cada combinação de cenário do artigo e mercado de carbono. "
@@ -205,7 +205,7 @@ T = {
         "a": "1. Where Brazilian credits can be sold",
         "legenda": [("hoje", "Can sell today from Brazil"), ("futuro", "Possible in the future or conditional"),
                     ("fora", "Out of reach for projects in Brazil")],
-        "cartao": {"preco": "Price", "limite": "Limit", "quando": "When", "viaveis": "Viable municipalities",
+        "cartao": {"hipotese": "scenario assumption", "preco": "Price", "limite": "Limit", "quando": "When", "viaveis": "Viable municipalities",
                    "de": "of", "aceita": "Biochar"},
         "v": "2. Viable municipalities in each scenario",
         "v_intro": ("How many municipalities are viable for each combination of paper scenario and carbon market. "
@@ -300,7 +300,8 @@ def _cartao(k: str, res_k: dict, tot: int, t: dict, lang: str) -> str:
             f'<div style="font-weight:700;color:{estilo.VERDE_ESCURO};font-size:.98rem;min-height:2.6em">{nome}</div>'
             f'<div style="font-size:.84rem;color:#374151;margin:6px 0">'
             f'<b>{ct["quando"]}:</b> {a["quando_" + lang]}<br/>'
-            f'<b>{ct["preco"]}:</b> US$ {m["preco_min"]:.0f}–{m["preco_max"]:.0f}/t<br/>'
+            f'<b>{ct["preco"]}:</b> US$ {m["preco_min"]:.0f}–{m["preco_max"]:.0f}/t'
+            f'{" (" + ct["hipotese"] + ")" if k == "SBCE" else ""}<br/>'
             f'<b>{ct["aceita"]}:</b> {m["biocarvao_" + lang]}<br/>'
             f'<b>{ct["limite"]}:</b> {m["limite_" + lang]}</div>'
             f'<div style="font-size:.84rem;margin-top:8px"><b>{ct["viaveis"]}:</b> {n} {ct["de"]} {tot}</div>{barra}'

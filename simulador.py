@@ -294,7 +294,8 @@ def posteriori_resposta(media_priori: float, desvio_priori: float,
 # Bioresour. Technol. Rep. 29:102059). c_min = carbono total ou orgânico mínimo (fração);
 # None = sem limite. O app usa o C orgânico do biocarvão como aproximação do C total.
 PADROES = {
-    "EBC":         {"c_min": 0.50, "h_c_max": 0.71, "o_c_max": 0.42, "nota": "C total ≥ 50%; H/Corg < 0,71; O/Corg < 0,42"},
+    "EBC":         {"c_min": None, "h_c_max": 0.70, "o_c_max": 0.40,
+                    "nota": "EBC 10.5 (ago./2025): H/Corg < 0,7 (obrigatório); O/Corg < 0,4 (recomendado, seção 7.3); sem mínimo de C (7.1)"},
     "IBI":         {"c_min": 0.10, "h_c_max": 0.71, "o_c_max": None, "nota": "C orgânico ≥ 10%; H/Corg ≤ 0,71"},
     "BQM":         {"c_min": 0.10, "h_c_max": 0.71, "o_c_max": None, "nota": "C orgânico ≥ 10%; H/Corg ≤ 0,71"},
     "ANZBI":       {"c_min": 0.50, "h_c_max": 0.71, "o_c_max": None, "nota": "C total > 50% e C orgânico > 30%; H/Corg ≤ 0,71"},
@@ -602,7 +603,10 @@ def simular(c: Cenario, perfis: Optional[pd.DataFrame] = None) -> dict:
         "classe_viabilidade": classe,
     })
     componentes = {"principal": principal, "parcelas": a, "pv_prod": pv_prod, "pv_econ": pv_econ, "pv_custos": pv_custos, "u_resp": u_resp,
-                   "k_carb": k_carb, "media_r": media_r, "inadimplente": inadimplente, "classe": classe}
+                   "k_carb": k_carb, "media_r": media_r, "inadimplente": inadimplente, "classe": classe,
+                   # usados pelo módulo de crédito (comparação de linhas e P2P)
+                   "custo_inicial": c0, "fluxo_agro": fluxo_agro, "r_co2": r_co2, "caixa": caixa,
+                   "desconto": desconto}
     return {"resumo": resumo, "simulacoes": df, "componentes": componentes}
 
 
