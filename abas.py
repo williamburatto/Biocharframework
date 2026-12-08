@@ -3,22 +3,22 @@
 O perfil é escolhido na barra lateral (app.py) e guardado em st.session_state["perfil"].
 Para mudar as abas de um perfil, edite PERFIS (posições na lista de rótulos de app_pt.py):
  0 Início rápido · 1 Meu município · 2 Ranking PR e SC · 3 Brasil — áreas degradadas · 4 Duas vantagens
- 5 Mercados de carbono · 6 Resumo da operação · 7 Crédito embutido e fundo · 8 Validação (literatura)
+ 5 Mercados de carbono · 6 Resumo da operação · 7 Crédito, P2P e parceiros · 8 Validação (literatura)
  9 Framework (artigo GCB) · 10 Distribuição do VPL · 11 Fluxo do empréstimo · 12 Sensibilidade
- 13 Solos (BDsolos) · 14 Dados · 15 Painel da cooperativa · 16 Usina de biocarvão
+ 13 Solos (BDsolos) · 14 Dados · 15 Painel da cooperativa · 16 Usina de biocarvão · 17 Carbono e certificação
 """
 
 ROTULO_TECNICO = "Análises técnicas"
 ROTULO_TECNICO_EN = "Technical analyses"
 
 PERFIS = {
-    "geral": (0, 1, 3, 5, 6, 7, 15, 16),
-    "produtor": (0, 1, 4, 6),
-    "cooperativa": (15, 16, 0, 2, 3, 1, 5),
-    "agroindustria": (16, 15, 5, 3),
-    "fintech": (6, 7, 11, 10, 12, 5, 15),
-    "pesquisador": (9, 8, 3, 12, 13, 14),
-    "todas": tuple(range(17)),
+    "geral": (0, 1, 3, 5, 17, 18, 6, 7, 15, 16, 19),
+    "produtor": (0, 1, 4, 7, 6),
+    "cooperativa": (15, 18, 7, 16, 17, 0, 2, 3, 1, 5),
+    "agroindustria": (16, 17, 18, 15, 5, 3),
+    "fintech": (7, 18, 6, 11, 10, 12, 5, 17, 15),
+    "pesquisador": (17, 19, 9, 8, 3, 12, 13, 14),
+    "todas": tuple(range(20)),
 }
 
 NOMES_PERFIS = {
@@ -33,20 +33,24 @@ DESCRICOES = {
            "produtor": "Vale a pena aplicar biocarvão na minha área?",
            "cooperativa": "Quais cooperados podem usar biocarvão, quanto comprar em conjunto e quem enviar à fintech.",
            "agroindustria": "Custo de produzir biocarvão com o próprio resíduo, preço de venda e carbono.",
-           "fintech": "Risco, fluxo do empréstimo, fundo e mercados de carbono.",
+           "fintech": "Fontes de crédito, P2P, risco, fundo e mercados de carbono.",
            "pesquisador": "Método, validação, sensibilidade e dados.",
-           "todas": "Todas as 17 abas, sem agrupamento."},
+           "todas": "Todas as 18 abas, sem agrupamento."},
     "en": {"geral": "The main tabs to get to know the app.",
            "produtor": "Is biochar worth it on my land?",
            "cooperativa": "Which members can use biochar, how much to buy jointly and whom to send to the fintech.",
            "agroindustria": "Cost of making biochar from own residue, selling price and carbon.",
-           "fintech": "Risk, loan cash flow, fund and carbon markets.",
+           "fintech": "Credit sources, P2P, risk, fund and carbon markets.",
            "pesquisador": "Method, validation, sensitivity and data.",
-           "todas": "All 17 tabs, ungrouped."},
+           "todas": "All 18 tabs, ungrouped."},
 }
 
+# rótulos renomeados sem mexer nos textos de app_pt.py (índices do gerador do app em inglês)
+RENOMEAR = {"Crédito embutido e fundo": "Crédito, P2P e parceiros",
+            "Embedded credit and fund": "Credit, P2P and partners"}
+
 # ícones das abas (mesma ordem da lista de rótulos) e da aba que agrupa as demais
-ICONES = ("🧭", "📍", "🏆", "🗺️", "⚖️", "💱", "📋", "🏦", "🔬", "📄", "📊", "💸", "🎚️", "🌱", "🗂️", "🤝", "🏭")
+ICONES = ("🧭", "📍", "🏆", "🗺️", "⚖️", "💱", "📋", "🏦", "🔬", "📄", "📊", "💸", "🎚️", "🌱", "🗂️", "🤝", "🏭", "🧮", "📈", "🌍")
 ICONE_TECNICO = "🛠️"
 
 # compatibilidade: abas da visão geral
@@ -65,6 +69,7 @@ def perfil_atual(st):
 def criar_abas(st, rotulos, rotulo_tecnico=ROTULO_TECNICO, perfil=None):
     """Cria as abas e devolve uma por rótulo, na ordem original da lista."""
     perfil = perfil or perfil_atual(st)
+    rotulos = [RENOMEAR.get(r, r) for r in rotulos]
     ess = [i for i in PERFIS[perfil] if i < len(rotulos)]
     tec = [i for i in range(len(rotulos)) if i not in ess]
     ic = lambda i: f"{ICONES[i]} {rotulos[i]}" if i < len(ICONES) else rotulos[i]  # noqa: E731

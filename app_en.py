@@ -18,6 +18,10 @@ from aba_inicio import ROTULO_INICIO_EN as ROTULO_INICIO, render_inicio_en as re
 from abas import ROTULO_TECNICO_EN as ROTULO_TECNICO, criar_abas
 from aba_cooperativa import ROTULO_COOP_EN as ROTULO_COOP, render_cooperativa_en as render_cooperativa
 from aba_usina import ROTULO_USINA_EN as ROTULO_USINA, render_usina_en as render_usina
+from aba_carbono import ROTULO_CARBONO_EN as ROTULO_CARBONO, render_carbono_en as render_carbono
+from aba_credito import render_credito_p2p_en as render_credito_p2p
+from aba_escala import ROTULO_ESCALA_EN as ROTULO_ESCALA, render_escala_en as render_escala
+from aba_internacional import ROTULO_INTERNACIONAL_EN as ROTULO_INTERNACIONAL, render_internacional_en as render_internacional
 from fundo import ParametrosFundo, simular_fundo, curva_subordinacao, subordinacao_minima
 from validacao import (PRESETS_BIOCARVAO, REFERENCIAS, validar_produtividade, validar_carbono,
                        calibrar_fatores_adubacao, elegibilidade_presets, FAIXAS_LITERATURA, PRECOS_VIAVEIS_ETS,
@@ -323,10 +327,10 @@ with st.expander("How to use this app", expanded=False):
         "All tabs update.\n"
         "4. The **Technical analyses** tab groups the ranking, the validation against the literature, the base paper, the sensitivity analysis and the data.")
 
-aba_ini, aba_mun, aba_r, aba_br, aba_v, aba_mk, aba_res, aba_f, aba_val, aba_gcb, aba1, aba2, aba3, aba4, aba5, aba_coop, aba_usina = criar_abas(
+aba_ini, aba_mun, aba_r, aba_br, aba_v, aba_mk, aba_res, aba_f, aba_val, aba_gcb, aba1, aba2, aba3, aba4, aba5, aba_coop, aba_usina, aba_carb, aba_escala, aba_intl = criar_abas(
     st, [ROTULO_INICIO, "My municipality", "PR and SC ranking", ROTULO_BRASIL, "Two benefits", ROTULO_MERCADOS, "Operation summary", "Embedded credit and fund",
      "Validation (literature)", "Framework (GCB paper)", "NPV distribution", "Loan cash flow",
-     "Sensitivity", "Soils (BDsolos)", "Data", ROTULO_COOP, ROTULO_USINA], ROTULO_TECNICO)
+     "Sensitivity", "Soils (BDsolos)", "Data", ROTULO_COOP, ROTULO_USINA, ROTULO_CARBONO, ROTULO_ESCALA, ROTULO_INTERNACIONAL], ROTULO_TECNICO)
 
 with aba_res:
     # --------------------------------------------------------------------------- resultado
@@ -530,6 +534,7 @@ with aba_gcb:
         st.markdown(f"- {REFERENCIAS[chave]}")
 
 with aba_f:
+    render_credito_p2p(st, cenario, resultado, perfis_sel)
     st.subheader("Tranched fund: investors and P2P in the senior quota, cooperative in the subordinated quota")
     st.caption("Portfolio of operations identical to the one simulated in the sidebar, with defaults correlated "
                "through a common regional shock (climate and price).")
@@ -852,3 +857,12 @@ with aba_coop:
 
 with aba_usina:
     render_usina(st)
+
+with aba_carb:
+    render_carbono(st)
+
+with aba_escala:
+    render_escala(st, cenario, resultado)
+
+with aba_intl:
+    render_internacional(st)

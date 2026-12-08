@@ -20,6 +20,10 @@ from aba_inicio import ROTULO_INICIO, render_inicio
 from abas import ROTULO_TECNICO, criar_abas
 from aba_cooperativa import ROTULO_COOP, render_cooperativa
 from aba_usina import ROTULO_USINA, render_usina
+from aba_carbono import ROTULO_CARBONO, render_carbono
+from aba_credito import render_credito_p2p
+from aba_escala import ROTULO_ESCALA, render_escala
+from aba_internacional import ROTULO_INTERNACIONAL, render_internacional
 from fundo import ParametrosFundo, simular_fundo, curva_subordinacao, subordinacao_minima
 from validacao import (PRESETS_BIOCARVAO, REFERENCIAS, validar_produtividade, validar_carbono,
                        calibrar_fatores_adubacao, elegibilidade_presets, FAIXAS_LITERATURA, PRECOS_VIAVEIS_ETS,
@@ -326,10 +330,10 @@ with st.expander("Como usar este app", expanded=False):
         "do empréstimo. Todas as abas se atualizam.\n"
         "4. A aba **Análises técnicas** reúne o ranking, a validação com a literatura, o artigo base, a sensibilidade e os dados.")
 
-aba_ini, aba_mun, aba_r, aba_br, aba_v, aba_mk, aba_res, aba_f, aba_val, aba_gcb, aba1, aba2, aba3, aba4, aba5, aba_coop, aba_usina = criar_abas(
+aba_ini, aba_mun, aba_r, aba_br, aba_v, aba_mk, aba_res, aba_f, aba_val, aba_gcb, aba1, aba2, aba3, aba4, aba5, aba_coop, aba_usina, aba_carb, aba_escala, aba_intl = criar_abas(
     st, [ROTULO_INICIO, "Meu município", "Ranking PR e SC", ROTULO_BRASIL, "Duas vantagens", ROTULO_MERCADOS, "Resumo da operação", "Crédito embutido e fundo",
      "Validação (literatura)", "Framework (artigo GCB)", "Distribuição do VPL", "Fluxo do empréstimo",
-     "Sensibilidade", "Solos (BDsolos)", "Dados", ROTULO_COOP, ROTULO_USINA], ROTULO_TECNICO)
+     "Sensibilidade", "Solos (BDsolos)", "Dados", ROTULO_COOP, ROTULO_USINA, ROTULO_CARBONO, ROTULO_ESCALA, ROTULO_INTERNACIONAL], ROTULO_TECNICO)
 
 with aba_res:
     # --------------------------------------------------------------------------- resultado
@@ -533,6 +537,7 @@ with aba_gcb:
         st.markdown(f"- {REFERENCIAS[chave]}")
 
 with aba_f:
+    render_credito_p2p(st, cenario, resultado, perfis_sel)
     st.subheader("Fundo com cotas: investidores e P2P na sênior, cooperativa na subordinada")
     st.caption("Carteira de operações iguais à simulada na barra lateral, com inadimplência correlacionada "
                "por um choque regional comum (clima e preço).")
@@ -855,3 +860,12 @@ with aba_coop:
 
 with aba_usina:
     render_usina(st)
+
+with aba_carb:
+    render_carbono(st)
+
+with aba_escala:
+    render_escala(st, cenario, resultado)
+
+with aba_intl:
+    render_internacional(st)

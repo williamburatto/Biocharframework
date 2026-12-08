@@ -53,6 +53,15 @@ def extrair_segmentos(src: str) -> list[str]:
 
 # ----------------------------------------------------------------------------- 1. blocos de código
 BLOCOS = [
+    ("from aba_internacional import ROTULO_INTERNACIONAL, render_internacional\n",
+     "from aba_internacional import ROTULO_INTERNACIONAL_EN as ROTULO_INTERNACIONAL, "
+     "render_internacional_en as render_internacional\n"),
+    ("from aba_escala import ROTULO_ESCALA, render_escala\n",
+     "from aba_escala import ROTULO_ESCALA_EN as ROTULO_ESCALA, render_escala_en as render_escala\n"),
+    ("from aba_credito import render_credito_p2p\n",
+     "from aba_credito import render_credito_p2p_en as render_credito_p2p\n"),
+    ("from aba_carbono import ROTULO_CARBONO, render_carbono\n",
+     "from aba_carbono import ROTULO_CARBONO_EN as ROTULO_CARBONO, render_carbono_en as render_carbono\n"),
     ("from aba_usina import ROTULO_USINA, render_usina\n",
      "from aba_usina import ROTULO_USINA_EN as ROTULO_USINA, render_usina_en as render_usina\n"),
     ("from aba_cooperativa import ROTULO_COOP, render_cooperativa\n",
