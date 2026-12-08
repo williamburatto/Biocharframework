@@ -1,1 +1,25 @@
-
+{
+  "codigo": "BR",
+  "nome": {"pt": "Brasil", "en": "Brazil"},
+  "moeda": "BRL", "simbolo": "R$",
+  "cambio_moeda_por_usd": 5.40,
+  "clima_resposta": "tropical",
+  "fator_rede_tco2_mwh": 0.0289,
+  "fonte_solo": {"pt": "Embrapa BDsolos (perfis medidos, 0–20 cm) e SoilGrids corrigido", "en": "Embrapa BDsolos (measured profiles, 0–20 cm) and bias-corrected SoilGrids"},
+  "culturas": {
+    "soja":   {"produtividade_t_ha": 3.6, "preco_t": 2000.0, "cv_preco": 0.15, "margem_ha": 1500.0},
+    "milho":  {"produtividade_t_ha": 6.0, "preco_t": 1000.0, "cv_preco": 0.20, "margem_ha": 1200.0},
+    "feijão": {"produtividade_t_ha": 1.8, "preco_t": 4500.0, "cv_preco": 0.30, "margem_ha": 1500.0},
+    "arroz irrigado": {"produtividade_t_ha": 8.0, "preco_t": 1300.0, "cv_preco": 0.20, "margem_ha": 1500.0}
+  },
+  "biocarvao": {"preco_t": 1200.0, "frete_t": 150.0, "aplicacao_ha": 120.0},
+  "taxa_desconto": 0.12,
+  "rotas_carbono": [
+    {"id": "puro_vm0044", "nome": "Puro / Verra VM0044", "situacao": "aberta", "preco_usd_min": 124, "preco_usd_max": 152, "fonte": "Índice Puro CORCCHAR ± 10% (2026)"},
+    {"id": "sbce", "nome": "SBCE (CRVE)", "situacao": "cenario", "preco_usd_min": 96, "preco_usd_max": 144, "fonte": "Hipótese de cenário; sem metodologia de biocarvão credenciada"}
+  ],
+  "linhas_credito": "catalogo_padrao_br",
+  "situacao_dados": "revisado",
+  "revisado_em": "2026-12-07",
+  "fontes": ["Plano Safra 2026/27", "MCTI (fator da rede, 2025)", "Embrapa BDsolos", "Puro.earth CORCCHAR"]
+}

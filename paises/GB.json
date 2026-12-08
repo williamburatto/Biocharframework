@@ -1,0 +1,26 @@
+{
+  "codigo": "GB",
+  "nome": {"pt": "Reino Unido (Grã-Bretanha)", "en": "United Kingdom (Great Britain)"},
+  "moeda": "GBP", "simbolo": "£",
+  "cambio_moeda_por_usd": 0.79,
+  "clima_resposta": "temperado",
+  "fator_rede_tco2_mwh": null,
+  "fonte_solo": {"pt": "UKCEH Countryside Survey 2024 (zonas, solos minerais; V% estimado pelo pH)", "en": "UKCEH Countryside Survey 2024 (zones, mineral soils; base saturation estimated from pH)"},
+  "culturas": {
+    "trigo": {"produtividade_t_ha": 8.0, "preco_t": 180.0, "cv_preco": 0.20, "margem_ha": 300.0}
+  },
+  "biocarvao": {"preco_t": 400.0, "frete_t": 30.0, "aplicacao_ha": 40.0},
+  "taxa_desconto": 0.08,
+  "rotas_carbono": [
+    {"id": "puro_vm0044", "nome": "Puro / Verra VM0044", "situacao": "aberta", "preco_usd_min": 124, "preco_usd_max": 152, "fonte": "Puro CORCCHAR index ± 10% (2026)"},
+    {"id": "uk_ets", "nome": "UK ETS (removals from 2029)", "situacao": "cenario", "preco_usd_min": 76, "preco_usd_max": 93, "fonte": "UKA price, Oct 2026; hypothetical until removals are admitted"}
+  ],
+  "linhas_credito": [
+    {"id": "banco", "nome": "Bank term loan", "tipo": "agfintech", "taxa_aa": 0.08, "prazo_anos": 6, "carencia_anos": 1, "tarifa_frac": 0.01, "lgd": 0.40, "status": "estimativa"},
+    {"id": "p2p", "nome": "P2P lending platform", "tipo": "p2p", "taxa_aa": 0.10, "prazo_anos": 6, "carencia_anos": 1, "tarifa_frac": 0.03, "lgd": 0.45, "status": "estimativa"}
+  ],
+  "situacao_dados": "exemplo",
+  "revisado_em": "2026-12-07",
+  "fontes": ["Bentley et al. (2025) UKCEH Countryside Survey 2024, doi:10.5285/cab9f36c-075e-4359-8781-24a8488641c3", "Jeffery et al. (2017) Environ. Res. Lett. 12:053001 (no average yield gain in temperate soils)"],
+  "a_confirmar": ["cambio_moeda_por_usd", "culturas", "biocarvao", "linhas_credito", "fator_rede_tco2_mwh"]
+}

@@ -1,0 +1,25 @@
+{
+  "codigo": "GLOBAL",
+  "nome": {"pt": "Outro país (modelo)", "en": "Other country (template)"},
+  "moeda": "USD", "simbolo": "US$",
+  "cambio_moeda_por_usd": 1.0,
+  "clima_resposta": "tropical",
+  "fator_rede_tco2_mwh": null,
+  "fonte_solo": {"pt": "Planilha de perfis do usuário ou entrada manual (SoilGrids recomendado)", "en": "User soil-profile file or manual entry (SoilGrids recommended)"},
+  "culturas": {
+    "milho": {"produtividade_t_ha": 4.0, "preco_t": 200.0, "cv_preco": 0.20, "margem_ha": 150.0}
+  },
+  "biocarvao": {"preco_t": 250.0, "frete_t": 30.0, "aplicacao_ha": 25.0},
+  "taxa_desconto": 0.10,
+  "rotas_carbono": [
+    {"id": "puro_vm0044", "nome": "Puro / Verra VM0044", "situacao": "aberta", "preco_usd_min": 124, "preco_usd_max": 152, "fonte": "Puro CORCCHAR index ± 10% (2026)"}
+  ],
+  "linhas_credito": [
+    {"id": "banco", "nome": "Bank or cooperative loan", "tipo": "cooperativa_credito", "taxa_aa": 0.15, "prazo_anos": 5, "carencia_anos": 1, "tarifa_frac": 0.01, "lgd": 0.45, "status": "estimativa"},
+    {"id": "p2p", "nome": "P2P lending platform", "tipo": "p2p", "taxa_aa": 0.18, "prazo_anos": 5, "carencia_anos": 1, "tarifa_frac": 0.03, "lgd": 0.45, "status": "estimativa"}
+  ],
+  "situacao_dados": "modelo",
+  "revisado_em": "2026-12-07",
+  "fontes": ["Puro.earth CORCCHAR (2026)"],
+  "a_confirmar": ["moeda", "cambio_moeda_por_usd", "clima_resposta", "culturas", "biocarvao", "linhas_credito"]
+}
