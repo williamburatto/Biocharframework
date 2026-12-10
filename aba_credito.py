@@ -228,16 +228,16 @@ def render_credito_p2p(st, cenario, resultado: dict, perfis_sel=None, lang: str 
         st.markdown(f"**{t['s1']}**")
         a1, a2, a3 = st.columns(3)
         valor = a1.number_input(t["valor"], 0.0, max(c0 * 3, 1.0), c0, max(round(c0 / 100, -2), 100.0),
-                                help=t["valor_h"], key="cr_valor")
-        tol = a2.slider(t["tol"], 0.02, 0.40, 0.10, 0.01, help=t["tol_h"], key="cr_tol")
-        reserva = a3.slider(t["reserva"], 0.0, 1.0, 0.0, 0.05, help=t["reserva_h"], key="cr_reserva")
+                                help=t["valor_h"], key="cp_valor")
+        tol = a2.slider(t["tol"], 0.02, 0.40, 0.10, 0.01, help=t["tol_h"], key="cp_tol")
+        reserva = a3.slider(t["reserva"], 0.0, 1.0, 0.0, 0.05, help=t["reserva_h"], key="cp_reserva")
         st.caption(t["enq"])
         b1, b2, b3, b4 = st.columns(4)
         perfil = PerfilProdutor(
-            pronaf=b1.checkbox(t["pronaf"], False, key="cr_pronaf"),
-            pronamp=b2.checkbox(t["pronamp"], False, key="cr_pronamp"),
-            cooperado=b3.checkbox(t["cooperado"], True, key="cr_coop"),
-            associado_credito=b4.checkbox(t["associado"], True, key="cr_assoc"))
+            pronaf=b1.checkbox(t["pronaf"], False, key="cp_pronaf"),
+            pronamp=b2.checkbox(t["pronamp"], False, key="cp_pronamp"),
+            cooperado=b3.checkbox(t["cooperado"], True, key="cp_coop"),
+            associado_credito=b4.checkbox(t["associado"], True, key="cp_assoc"))
 
     if valor <= 0:
         st.info("—")
@@ -248,15 +248,15 @@ def render_credito_p2p(st, cenario, resultado: dict, perfis_sel=None, lang: str 
         st.markdown(f"**{t['s2']}**")
         st.caption(t["s2_txt"])
         p1, p2, p3, p4 = st.columns(4)
-        selic = p1.number_input(t["selic"], 0.0, 40.0, 13.75, 0.25, help=t["selic_h"], key="cr_selic") / 100
-        tarifa = p2.number_input(t["tarifa_sep"], 0.0, 10.0, 3.0, 0.5, key="cr_tarifa") / 100
-        prazo = int(p3.number_input(t["prazo"], 2, 12, 6, 1, key="cr_prazo"))
-        carencia = int(p4.number_input(t["carencia"], 0, 3, 1, 1, key="cr_carencia"))
+        selic = p1.number_input(t["selic"], 0.0, 40.0, 13.75, 0.25, help=t["selic_h"], key="cp_selic") / 100
+        tarifa = p2.number_input(t["tarifa_sep"], 0.0, 10.0, 3.0, 0.5, key="cp_tarifa") / 100
+        prazo = int(p3.number_input(t["prazo"], 2, 12, 6, 1, key="cp_prazo"))
+        carencia = int(p4.number_input(t["carencia"], 0, 3, 1, 1, key="cp_carencia"))
         q1, q2, q3 = st.columns(3)
-        res_p2p = q1.slider(t["reserva_p2p"], 0.0, 1.0, 0.5, 0.05, help=t["reserva_h"], key="cr_res_p2p")
-        ticket = q2.number_input(t["ticket"], 100.0, 100_000.0, 2_500.0, 100.0, key="cr_ticket")
-        usa_lim = q3.checkbox(t["limite"], False, help=t["limite_h"], key="cr_lim")
-        lim = q3.number_input(t["limite_v"], 1_000.0, 1_000_000.0, 15_000.0, 1_000.0, key="cr_lim_v") if usa_lim else None
+        res_p2p = q1.slider(t["reserva_p2p"], 0.0, 1.0, 0.5, 0.05, help=t["reserva_h"], key="cp_res_p2p")
+        ticket = q2.number_input(t["ticket"], 100.0, 100_000.0, 2_500.0, 100.0, key="cp_ticket")
+        usa_lim = q3.checkbox(t["limite"], False, help=t["limite_h"], key="cp_lim")
+        lim = q3.number_input(t["limite_v"], 1_000.0, 1_000_000.0, 15_000.0, 1_000.0, key="cp_lim_v") if usa_lim else None
         pp = ParametrosP2P(taxa_referencia_aa=selic, tarifa_tomador_frac=tarifa, prazo_anos=prazo,
                            carencia_anos=min(carencia, prazo - 1), frac_carbono_reserva=res_p2p,
                            ticket_medio_r=ticket, limite_por_credor_r=lim)
@@ -321,12 +321,12 @@ def render_credito_p2p(st, cenario, resultado: dict, perfis_sel=None, lang: str 
         linhas = catalogo_padrao()
         with st.expander(t["barter"], expanded=False):
             x1, x2, x3, x4, x5 = st.columns(5)
-            bv = x1.number_input(t["b_valor"], 0.0, 1e9, float(valor), 1000.0, key="cr_bv")
-            bp = x2.number_input(t["b_saca"], 1.0, 1000.0, 120.0, 1.0, key="cr_bp")
+            bv = x1.number_input(t["b_valor"], 0.0, 1e9, float(valor), 1000.0, key="cp_bv")
+            bp = x2.number_input(t["b_saca"], 1.0, 1000.0, 120.0, 1.0, key="cp_bp")
             sacas_ref = float(np.ceil(bv * 1.12 / bp)) if bp > 0 else 0.0
-            bs = x3.number_input(t["b_sacas"], 0.0, 1e7, sacas_ref, 10.0, key="cr_bs")
-            bn = int(x4.number_input(t["b_safras"], 1, 5, 1, 1, key="cr_bn"))
-            bm = int(x5.number_input(t["b_meses"], 1, 24, 10, 1, key="cr_bm"))
+            bs = x3.number_input(t["b_sacas"], 0.0, 1e7, sacas_ref, 10.0, key="cp_bs")
+            bn = int(x4.number_input(t["b_safras"], 1, 5, 1, 1, key="cp_bn"))
+            bm = int(x5.number_input(t["b_meses"], 1, 24, 10, 1, key="cp_bm"))
             tb = taxa_barter(bv, bs, bp, bn, bm)
             st.metric(t["b_taxa"], _pct(tb, lang))
             st.caption(t["b_txt"])
@@ -347,7 +347,7 @@ def render_credito_p2p(st, cenario, resultado: dict, perfis_sel=None, lang: str 
                                   "prazo": ln.prazo_anos, "carencia": ln.carencia_anos,
                                   "tarifa_pct": round(100 * ln.tarifa_frac, 2), "lgd_pct": round(100 * ln.lgd, 0)}
                                  for ln in linhas])
-            ed = st.data_editor(base, hide_index=True, disabled=["id", "linha"], key="cr_editor", width="stretch")
+            ed = st.data_editor(base, hide_index=True, disabled=["id", "linha"], key="cp_editor", width="stretch")
             for ln, (_, row) in zip(linhas, ed.iterrows()):
                 ln.taxa_aa = float(row["taxa_pct"]) / 100
                 ln.prazo_anos = int(row["prazo"])
@@ -356,8 +356,8 @@ def render_credito_p2p(st, cenario, resultado: dict, perfis_sel=None, lang: str 
                 ln.lgd = float(row["lgd_pct"]) / 100
 
         u1, u2 = st.columns([2, 1])
-        arq = u1.file_uploader(t["propostas"], type=["csv"], key="cr_upl")
-        u2.download_button(t["modelo"], modelo_csv_bytes(), "modelo_propostas_credito.csv", "text/csv", key="cr_modelo")
+        arq = u1.file_uploader(t["propostas"], type=["csv"], key="cp_upl")
+        u2.download_button(t["modelo"], modelo_csv_bytes(), "modelo_propostas_credito.csv", "text/csv", key="cp_modelo")
         if arq is not None:
             dfp, avisos = ler_propostas(arq)
             for a in avisos:
@@ -413,12 +413,12 @@ def render_credito_p2p(st, cenario, resultado: dict, perfis_sel=None, lang: str 
                              "canal": p.canal, "endpoint": p.endpoint, "status": p.status} for p in reg])
         edr = st.data_editor(dfr, hide_index=True, disabled=["id", "nome", "modalidades", "exemplos", "status"],
                              column_config={"canal": st.column_config.SelectboxColumn(options=list(CANAIS))},
-                             key="cr_parceiros", width="stretch")
+                             key="cp_parceiros", width="stretch")
         parceiros = [Parceiro(r["id"], r["nome"], p.tipo, r["modalidades"], r["canal"] if r["canal"] in CANAIS else "arquivo",
                               str(r["endpoint"] or ""), p.status, r["exemplos"]) for p, (_, r) in zip(reg, edr.iterrows())]
         escolhidos = st.multiselect(t["escolher"], [p.id for p in parceiros],
                                     default=[p.id for p in parceiros],
-                                    format_func=lambda i: next(p.nome for p in parceiros if p.id == i), key="cr_escolha")
+                                    format_func=lambda i: next(p.nome for p in parceiros if p.id == i), key="cp_escolha")
         rec_ln = info["detalhes"].get(rec) if rec else None
         cu, bc = cenario.cultura, cenario.biocarvao
         garantias = ["CPR"] + ([f"conta reserva com {round(100 * max(reserva, res_p2p))}% da receita de carbono"]
@@ -438,13 +438,13 @@ def render_credito_p2p(st, cenario, resultado: dict, perfis_sel=None, lang: str 
                  "n_perfis_solo": rs.get("n_perfis_solo", 0), "simulacoes": int(len(resultado["simulacoes"]))}
         pedidos = [pedido_cotacao(p, operacao, risco) for p in parceiros if p.id in escolhidos]
         st.download_button(t["baixar_ped"], json.dumps(pedidos, ensure_ascii=False, indent=2).encode("utf-8"),
-                           "pedidos_cotacao_biocredito.json", "application/json", key="cr_ped")
+                           "pedidos_cotacao_biocredito.json", "application/json", key="cp_ped")
         with st.expander(t["ver_json"], expanded=False):
             st.json(pedidos[0] if pedidos else {})
         com_api = [p for p in parceiros if p.id in escolhidos and p.canal == "api" and p.endpoint]
         if com_api:
-            token = st.text_input(t["token"], "", type="password", key="cr_token")
-            if st.button(t["enviar_api"], key="cr_enviar"):
+            token = st.text_input(t["token"], "", type="password", key="cp_token")
+            if st.button(t["enviar_api"], key="cp_enviar"):
                 for p in com_api:
                     ped = next(x for x in pedidos if x["parceiro"]["id"] == p.id)
                     st.write(f"{p.nome}: ", enviar(p, ped, token).get("status"))
