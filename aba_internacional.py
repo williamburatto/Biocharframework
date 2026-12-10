@@ -13,6 +13,7 @@ import pandas as pd
 
 import estilo
 import paises
+import solos_mundo
 from credito import PerfilProdutor, comparar
 from simulador import simular
 
@@ -58,6 +59,32 @@ T = {
         "cli_txt": "O mesmo cálculo roda sem interface: `python cli.py --config configuracao.json`.",
         "sem_solo": "Carregue perfis de solo ou use a entrada manual.",
         "status_txt": "Pacote {c} — {s}. Revisado em {d}.",
+        "s0": "Onde o solo favorece o biocarvão: base de 20 países",
+        "s0_txt": ("Perfis estimados de solo (0–20 cm) em regiões agrícolas de 20 países, lidos do SoilGrids 2.0 "
+                   "(5 km) numa janela de cerca de 35 × 35 km em volta de cada cidade de referência. A triagem usa "
+                   "a zona climática e o pH: o ganho médio de produtividade aparece nos trópicos e se concentra em "
+                   "solos ácidos (Jeffery et al., 2017); em clima temperado não há ganho médio."),
+        "s0_lim": ("Estimativa de mapa, sem calibração local, e a janela inclui áreas não agrícolas. A V% vem do pH "
+                   "pela relação calibrada no Brasil. Para vender num país, troque por perfis medidos (WoSIS/ISRIC, "
+                   "LUCAS na UE, NCSS/SSURGO nos EUA ou a rede nacional)."),
+        "cl": {"alta": "alta", "media": "média", "baixa": "baixa"},
+        "leg": [("alta", "solo ácido em clima tropical ou subtropical: maior chance de ganho"),
+                ("media", "pH 5,5–6,5 em clima tropical ou subtropical"),
+                ("baixa", "pH ≥ 6,5 ou clima temperado: o resultado depende do carbono")],
+        "col_pais": {"pais": "País", "n_regioes": "Regiões", "n_perfis": "Perfis", "ph_mediano": "pH mediano",
+                     "c_org_gkg": "C org. (g/kg)", "frac_acido": "Perfis com pH < 5,5", "frac_alta": "Resposta alta",
+                     "frac_media": "Resposta média", "prioridade": "Índice de prioridade", "zonas": "Zona climática"},
+        "col_reg": {"regiao": "Região", "municipio": "Cidade de referência", "n_perfis": "Perfis",
+                    "ph_mediano": "pH mediano", "argila_pct": "Argila (%)", "c_org_gkg": "C org. (g/kg)",
+                    "frac_acido": "pH < 5,5", "frac_alta": "Resposta alta", "zona": "Zona", "prioridade": "Prioridade"},
+        "prio_txt": "Índice de prioridade = fração de perfis com resposta alta + metade da fração com resposta média.",
+        "ver_pais": "Detalhar país", "baixar_base": "Baixar base de solos (CSV)",
+        "fontes_base": ("Fontes: Poggio et al. (2021) SoilGrids 2.0, SOIL 7:217–240 (CC BY 4.0); "
+                        "Jeffery et al. (2017) Environ. Res. Lett. 12:053001."),
+        "f_sg": "Base SoilGrids do app (20 países)", "sg_pais": "País da base", "sg_reg": "Regiões",
+        "sg_clima": "Clima predominante destes perfis: {c}. O pacote modelo passou a usar essa resposta.",
+        "sg_aviso": "Perfis estimados do SoilGrids, sem calibração local: use para triagem e troque por perfis medidos.",
+        "sem_base": "A base de solos (solos_mundo.csv) não está no repositório.",
     },
     "en": {
         "titulo": "Other countries",
@@ -97,6 +124,32 @@ T = {
         "cli_txt": "The same calculation runs without the interface: `python cli.py --config configuration.json`.",
         "sem_solo": "Load soil profiles or use manual entry.",
         "status_txt": "Pack {c} — {s}. Reviewed on {d}.",
+        "s0": "Where soils favour biochar: database of 20 countries",
+        "s0_txt": ("Estimated soil profiles (0–20 cm) in agricultural regions of 20 countries, read from SoilGrids 2.0 "
+                   "(5 km) in a window of about 35 × 35 km around each reference town. Screening uses climate zone "
+                   "and pH: the average yield gain occurs in the tropics and is concentrated in acidic soils "
+                   "(Jeffery et al., 2017); temperate climates show no average gain."),
+        "s0_lim": ("Map estimates without local calibration, and the window includes non-agricultural land. Base "
+                   "saturation is derived from pH using the Brazil-calibrated relation. To sell in a country, replace "
+                   "with measured profiles (WoSIS/ISRIC, LUCAS in the EU, NCSS/SSURGO in the US or the national network)."),
+        "cl": {"alta": "high", "media": "medium", "baixa": "low"},
+        "leg": [("alta", "acidic soil in tropical or subtropical climate: highest chance of gain"),
+                ("media", "pH 5.5–6.5 in tropical or subtropical climate"),
+                ("baixa", "pH ≥ 6.5 or temperate climate: result depends on carbon")],
+        "col_pais": {"pais": "Country", "n_regioes": "Regions", "n_perfis": "Profiles", "ph_mediano": "Median pH",
+                     "c_org_gkg": "Org. C (g/kg)", "frac_acido": "Profiles with pH < 5.5", "frac_alta": "High response",
+                     "frac_media": "Medium response", "prioridade": "Priority index", "zonas": "Climate zone"},
+        "col_reg": {"regiao": "Region", "municipio": "Reference town", "n_perfis": "Profiles",
+                    "ph_mediano": "Median pH", "argila_pct": "Clay (%)", "c_org_gkg": "Org. C (g/kg)",
+                    "frac_acido": "pH < 5.5", "frac_alta": "High response", "zona": "Zone", "prioridade": "Priority"},
+        "prio_txt": "Priority index = share of profiles with high response + half the share with medium response.",
+        "ver_pais": "Country detail", "baixar_base": "Download soil database (CSV)",
+        "fontes_base": ("Sources: Poggio et al. (2021) SoilGrids 2.0, SOIL 7:217–240 (CC BY 4.0); "
+                        "Jeffery et al. (2017) Environ. Res. Lett. 12:053001."),
+        "f_sg": "App SoilGrids database (20 countries)", "sg_pais": "Database country", "sg_reg": "Regions",
+        "sg_clima": "Predominant climate of these profiles: {c}. The template pack now uses this response.",
+        "sg_aviso": "Estimated SoilGrids profiles without local calibration: use for screening and replace with measured profiles.",
+        "sem_base": "The soil database (solos_mundo.csv) is not in the repository.",
     },
 }
 
@@ -123,12 +176,79 @@ def _memo(st, chave, fn):
     return cache[chave]
 
 
+ZONA_EN = {"tropical": "tropical", "subtropical": "subtropical", "temperado": "temperate"}
+COR_CLASSE = {"alta": [46, 125, 79], "media": [201, 138, 18], "baixa": [150, 150, 150]}
+
+
+def _base(st):
+    return _memo(st, "solos_mundo", solos_mundo.carregar)
+
+
+def _panorama(st, t, lang):
+    base = _base(st)
+    with st.container(border=True):
+        st.markdown(f"**{t['s0']}**")
+        if base.empty:
+            st.info(t["sem_base"])
+            return
+        st.caption(t["s0_txt"])
+        rp = solos_mundo.resumo_paises(base)
+        vis = rp.copy()
+        vis["pais"] = vis["pais"].map(lambda c: f"{c} — {solos_mundo.nome_pais(c, lang)}")
+        if lang == "en":
+            vis["zonas"] = vis["zonas"].map(lambda z: ", ".join(ZONA_EN.get(x, x) for x in z.split(", ")))
+        for c in ("frac_acido", "frac_alta", "frac_media"):
+            vis[c] = vis[c].map(lambda x: _pct(x, lang))
+        vis["ph_mediano"] = vis["ph_mediano"].map(lambda x: _fmt(x, lang, 1))
+        vis["c_org_gkg"] = vis["c_org_gkg"].map(lambda x: _fmt(x, lang, 1))
+        vis["prioridade"] = vis["prioridade"].map(lambda x: _fmt(x, lang, 2))
+        st.dataframe(vis.rename(columns=t["col_pais"]), hide_index=True, width="stretch")
+        st.caption(t["prio_txt"])
+        rr = solos_mundo.resumo_regioes(base)
+        st.markdown(estilo.legenda([(f"rgb({c[0]},{c[1]},{c[2]})", txt)
+                                    for (k, txt), c in zip(t["leg"], COR_CLASSE.values())]), unsafe_allow_html=True)
+        try:
+            import pydeck as pdk
+            m = rr.copy()
+            m["classe"] = np.where(m["frac_alta"] >= 0.5, "alta", np.where(m["prioridade"] >= 0.4, "media", "baixa"))
+            m["cor"] = m["classe"].map(COR_CLASSE)
+            m["nome"] = m["pais"].map(lambda c: solos_mundo.nome_pais(c, lang)) + " — " + m["municipio"]
+            m["ph_txt"] = m["ph_mediano"].map(lambda x: _fmt(x, lang, 1))
+            m["alta_txt"] = m["frac_alta"].map(lambda x: _pct(x, lang))
+            camada = pdk.Layer("ScatterplotLayer", data=m[["lon", "lat", "cor", "nome", "ph_txt", "alta_txt"]],
+                               get_position="[lon, lat]", get_fill_color="cor", get_radius=60000, pickable=True,
+                               opacity=0.85, stroked=True, get_line_color=[255, 255, 255], line_width_min_pixels=1)
+            dica = ("<b>{nome}</b><br/>pH: {ph_txt}<br/>" + ("Resposta alta" if lang == "pt" else "High response")
+                    + ": {alta_txt}")
+            st.pydeck_chart(pdk.Deck(layers=[camada], initial_view_state=pdk.ViewState(latitude=10, longitude=0, zoom=0.8),
+                                     map_style=None, tooltip={"html": dica, "style": {"backgroundColor": "#1B4D33",
+                                                                                       "color": "white"}}), height=420)
+        except Exception:
+            pass
+        cods = list(rp["pais"])
+        cp = st.selectbox(t["ver_pais"], cods, format_func=lambda c: f"{c} — {solos_mundo.nome_pais(c, lang)}",
+                          key="in_pan_pais")
+        vr = rr[rr["pais"] == cp].sort_values("prioridade", ascending=False)[list(t["col_reg"])].copy()
+        if lang == "en":
+            vr["zona"] = vr["zona"].map(ZONA_EN)
+        for c in ("frac_acido", "frac_alta"):
+            vr[c] = vr[c].map(lambda x: _pct(x, lang))
+        for c, n in (("ph_mediano", 1), ("argila_pct", 0), ("c_org_gkg", 1), ("prioridade", 2)):
+            vr[c] = vr[c].map(lambda x, n=n: _fmt(x, lang, n))
+        st.dataframe(vr.rename(columns=t["col_reg"]), hide_index=True, width="stretch")
+        st.download_button(t["baixar_base"], base.drop(columns=["zona", "classe_resposta"]).to_csv(index=False).encode("utf-8"),
+                           "solos_mundo.csv", "text/csv", key="in_dl_base")
+        st.caption("⚠️ " + t["s0_lim"])
+        st.caption(t["fontes_base"])
+
+
 def render_internacional(st, lang: str = "pt"):
     t = T[lang]
     st.subheader(t["titulo"])
     for col, html in zip(st.columns(3), estilo.cartoes_passos(t["passos"])):
         col.markdown(html, unsafe_allow_html=True)
     st.write("")
+    _panorama(st, t, lang)
 
     # ------------------------------------------------------------------ 1. país
     with st.container(border=True):
@@ -177,8 +297,10 @@ def render_internacional(st, lang: str = "pt"):
     # ------------------------------------------------------------------ 2. solo
     with st.container(border=True):
         st.markdown(f"**{t['s2']}**")
-        opcoes = ["f_upl", "f_man"] + (["f_uk"] if cod == "GB" else [])
-        fonte = st.radio(t["fonte_solo"], opcoes, index=len(opcoes) - 1 if cod == "GB" else 0,
+        base = _base(st)
+        opcoes = ["f_upl", "f_man"] + (["f_sg"] if not base.empty and cod != "BR" else []) + (["f_uk"] if cod == "GB" else [])
+        ini = len(opcoes) - 1 if cod == "GB" else (opcoes.index("f_sg") if "f_sg" in opcoes else 0)
+        fonte = st.radio(t["fonte_solo"], opcoes, index=ini,
                          format_func=lambda k: t[k], horizontal=True, key=f"in_fs_{cod}")
         solo = None
         if fonte == "f_upl":
@@ -193,6 +315,18 @@ def render_internacional(st, lang: str = "pt"):
                 solo, avisos = paises.validar_solo(pd.read_csv(arq))
                 for a in avisos:
                     st.caption("⚠️ " + a)
+        elif fonte == "f_sg":
+            cods_b = sorted(base["pais"].unique(), key=lambda c: solos_mundo.nome_pais(c, lang))
+            g1, g2 = st.columns([1, 2])
+            cp = g1.selectbox(t["sg_pais"], cods_b, index=cods_b.index(cod) if cod in cods_b else 0,
+                              format_func=lambda c: f"{c} — {solos_mundo.nome_pais(c, lang)}", key=f"in_sg_pais_{cod}")
+            regs = list(dict.fromkeys(base.loc[base["pais"] == cp, "municipio"]))
+            sel = g2.multiselect(t["sg_reg"], regs, default=regs, key=f"in_sg_reg_{cod}_{cp}")
+            solo, _ = paises.validar_solo(solos_mundo.perfis_pais(base, cp, sel or regs))
+            if cod == "GLOBAL":
+                pac["clima_resposta"] = solos_mundo.clima_predominante(solo)
+                st.caption(t["sg_clima"].format(c=t["clima_op"][pac["clima_resposta"]]))
+            st.caption("⚠️ " + t["sg_aviso"])
         elif fonte == "f_uk":
             uso = st.selectbox(t["uso_uk"], ["Arable", "Improved grassland"], key="in_uso_uk")
             solo = paises.perfis_reino_unido(uso)

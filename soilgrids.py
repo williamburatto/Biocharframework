@@ -32,13 +32,32 @@ def _meridiano_central(lat, lon):
     return lon0
 
 
+PHI_LIM = np.radians(40.7438051)   # latitude onde a Goode Homolosine troca sinusoidal por Mollweide
+Y_DESLOC = 0.05280 * R              # ajuste vertical da parte Mollweide (Y_COR do PROJ "igh")
+
+
+def _mollweide_theta(fi):
+    t = fi.copy()
+    for _ in range(30):
+        f = 2 * t + np.sin(2 * t) - np.pi * np.sin(fi)
+        d = 2 + 2 * np.cos(2 * t)
+        t = t - np.where(np.abs(d) > 1e-12, f / np.where(d == 0, 1, d), 0)
+    return t
+
+
 def projetar(lat, lon):
-    """(lat, lon) em graus → (x, y) em metros na Goode Homolosine (faixa sinusoidal)."""
-    lat, lon = np.asarray(lat, float), np.asarray(lon, float)
+    """(lat, lon) em graus → (x, y) em metros na Goode Homolosine interrompida (como o PROJ "igh"):
+    sinusoidal até |lat| = 40,74° e Mollweide acima, com meridianos centrais por lobo."""
+    lat, lon = np.atleast_1d(np.asarray(lat, float)), np.atleast_1d(np.asarray(lon, float))
     lon0 = _meridiano_central(lat, lon)
     fi, la, la0 = np.radians(lat), np.radians(lon), np.radians(lon0)
     x = R * ((la - la0) * np.cos(fi) + la0)
     y = R * fi
+    alto = np.abs(fi) > PHI_LIM
+    if alto.any():
+        t = _mollweide_theta(fi[alto])
+        x[alto] = R * (2 * np.sqrt(2) / np.pi * (la[alto] - la0[alto]) * np.cos(t) + la0[alto])
+        y[alto] = R * np.sqrt(2) * np.sin(t) - np.sign(fi[alto]) * Y_DESLOC
     return x, y
 
 
